@@ -56,7 +56,7 @@ export async function StudioDashboard({ payload }: Props) {
     { label: 'Unpublished changes', value: unpublishedChanges, href: '/admin/collections/experiences', tone: unpublishedChanges ? '#b45309' : undefined },
     { label: 'Missing booking links', value: missingLinks.length, href: '#missing-links', tone: missingLinks.length ? '#b91c1c' : undefined },
     { label: 'New enquiries', value: enquiries.totalDocs, href: '/admin/collections/enquiries', tone: enquiries.totalDocs ? '#0f766e' : undefined },
-    { label: 'Placeholder images', value: placeholders.totalDocs, href: '/admin/collections/media?where[isPlaceholder][equals]=true', tone: placeholders.totalDocs ? '#b45309' : undefined },
+    { label: 'Stand-in images to replace', value: placeholders.totalDocs, href: '/admin/collections/media?where[isPlaceholder][equals]=true', tone: placeholders.totalDocs ? '#b45309' : undefined },
   ]
 
   const actions = [
@@ -82,15 +82,15 @@ export async function StudioDashboard({ payload }: Props) {
       <div
         style={{
           ...card,
-          background: 'linear-gradient(120deg, #852B46 0%, #A64D64 100%)',
-          color: '#FFF8ED',
+          background: 'linear-gradient(120deg, #7A1C2E 0%, #A8445A 100%)',
+          color: '#FBF4E8',
           border: 'none',
           padding: '26px 28px',
           marginBottom: 20,
         }}
       >
-        <div style={{ letterSpacing: '0.16em', fontSize: 12, fontWeight: 700, color: '#F4B942' }}>EXPERIA CONTENT STUDIO</div>
-        <h1 style={{ margin: '6px 0 6px', color: '#FFF8ED', fontSize: 30 }}>What are we bringing to life today?</h1>
+        <div style={{ letterSpacing: '0.16em', fontSize: 12, fontWeight: 700, color: '#F2A93B' }}>EXPERIA CONTENT STUDIO</div>
+        <h1 style={{ margin: '6px 0 6px', color: '#FBF4E8', fontSize: 30 }}>What are we bringing to life today?</h1>
         <p style={{ margin: 0, opacity: 0.85, maxWidth: 640 }}>
           Create → Edit → Save draft → Preview → Publish. Visitors only ever see published content.
         </p>
@@ -105,8 +105,8 @@ export async function StudioDashboard({ payload }: Props) {
                 fontWeight: 700,
                 fontSize: 14,
                 textDecoration: 'none',
-                background: a.primary ? '#F4B942' : 'rgba(255,248,237,0.14)',
-                color: a.primary ? '#28232A' : '#FFF8ED',
+                background: a.primary ? '#F2A93B' : 'rgba(255,248,237,0.14)',
+                color: a.primary ? '#1E1714' : '#FBF4E8',
               }}
             >
               {a.label}

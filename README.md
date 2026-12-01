@@ -8,8 +8,12 @@ The public website and **Experia Content Studio** (admin CMS) for JIGNASA EXPERI
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | CMS | Payload CMS 3 — runs inside the same Next.js app at `/admin` |
 | Database | SQLite for local development · PostgreSQL for production (picked automatically from `DATABASE_URL`) |
-| Styling / motion | Tailwind CSS 4 with Experia design tokens · Motion (Framer Motion) |
-| Fonts | Bricolage Grotesque (display) + Manrope (UI), self-hosted via `next/font` |
+| Styling / motion | Tailwind CSS 4 with Experia design tokens · Motion (Framer Motion) · Lenis smooth scroll |
+| Fonts | Bricolage Grotesque (display) + Instrument Serif (italic accents) + Manrope (UI), self-hosted via `next/font` |
+
+**Palette — “Kalamkari Dusk”** (tokens in `src/app/(frontend)/styles.css`): oxblood `#7A1C2E`, night madder `#4A0F1C`, turmeric `#F2A93B`, temple gold `#C99A4B`, terracotta `#D9572F`, peacock green `#1F8A7A`, handmade paper `#FBF4E8`, kohl `#1E1714`.
+
+**Motion** — page-transition curtain, word-by-word headline reveals, parallax and clip-reveal images, Ken Burns hero, pinned horizontal “Experia Way” on desktop, scrolling photo ribbon, scroll-progress line, “View” cursor on cards, hide-on-scroll header. Everything respects *reduced motion*; above-the-fold animation is CSS-only so nothing waits for JavaScript.
 
 ---
 
@@ -21,6 +25,8 @@ Requirements: **Node.js 22 or 24**, npm.
 npm install
 cp .env.example .env          # then set PAYLOAD_SECRET to a long random string
 npm run seed                  # creates the database, launch content and the first admin
+npm run seed:photos           # swaps placeholder artwork for licensed photos from Wikimedia Commons
+npm run seed:experience-photos  # richer card, activity and gallery photos for each experience
 npm run dev                   # http://localhost:3000  ·  Studio: http://localhost:3000/admin
 ```
 
@@ -33,6 +39,9 @@ Reseed from scratch (keeps users): `SEED_FORCE=1 npm run seed`.
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build / server |
 | `npm run seed` | Seed launch content |
+| `npm run seed:photos` | Replace placeholder artwork with credited Wikimedia Commons photos (re-runnable; skips images already replaced) |
+| `npm run seed:experience-photos` | Add card, activity and gallery photos to the launch experiences, and the energetic “Hello, Experia” photos on the homepage |
+| `npm run seed:grade` | Apply the Experia colour grade (warmth, colour, gentle contrast) to imported stand-in photos not yet graded — never touches photos the team uploads |
 | `npm run typecheck` | TypeScript check |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` after changing a schema |
 | `npm run generate:importmap` | Regenerate the admin import map after adding admin components |
@@ -117,7 +126,7 @@ src/
 | Kondapalli toy craft experience | Fully populated from the brief (packages, schedule, languages, ages, meeting point, cancellation policy, FAQs) |
 | Pedana Kalamkari, Vijayawada City Trail | Populated with the confirmed facts in the brief (durations, prices, group sizes, schedule, inclusions, meeting point/stops). The full source documents were not supplied — add inclusions, restrictions and cancellation terms from them |
 | Booking URLs | **None supplied** — every Book button currently shows *Contact Experia*. Add links per package |
-| Photography | All images are generated, clearly labelled **placeholders** (`isPlaceholder`). Replace them in the Media library |
+| Photography | Real photographs of the crafts and places (Kuchipudi, Kalamkari, Kondapalli toys, Undavalli caves, Tirumala, Vizag…) from **Wikimedia Commons**, used under their Creative Commons / public-domain licences with credits on **/credits**. They are *stand-ins*: not taken at Experia experiences, so they stay flagged (“Stand-in image”) and counted on the dashboard until replaced with Experia’s own photography |
 | Distinguished guests, partners, press, journey gallery, practitioner profiles | **Empty by design** — nothing was invented. Sections appear once verified records are added |
 | Tirupati and Visakhapatnam experiences | None yet; their destination pages invite private enquiries |
 | Legal pages | Drafts, shown with a “awaiting review” notice until *Legal pages reviewed* is ticked in Site settings |

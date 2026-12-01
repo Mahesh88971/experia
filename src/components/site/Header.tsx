@@ -2,7 +2,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { Icon } from './Icon'
 import { Logo } from './Logo'
 import { NAV } from './nav'
 
@@ -10,10 +11,29 @@ export function Header({ brand }: { brand: string }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const lastY = useRef(0)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    // Throttled to one update per animation frame, and state only changes when it actually flips.
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const y = window.scrollY
+      const delta = y - lastY.current
+      setScrolled(y > 24)
+      if (y < 320) setHidden(false)
+      else if (delta > 6) setHidden(true) // reading down: tuck the header away
+      else if (delta < -6) setHidden(false) // scrolling back up: bring it back
+      lastY.current = y
+    }
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -35,9 +55,15 @@ export function Header({ brand }: { brand: string }) {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
-        // No backdrop-filter while the menu is open: it would trap the fixed overlay inside the header box.
-        open ? 'bg-maroon' : scrolled ? 'bg-maroon/95 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.5)] backdrop-blur-md' : 'bg-maroon'
+      className={`glass-header sticky top-0 z-50 border-b will-change-transform transition-[transform,background-color,backdrop-filter,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        hidden && !open ? '-translate-y-full' : 'translate-y-0'
+      } ${
+        // Glass only while scrolled and closed: a backdrop-filter would trap the fixed mobile menu inside the header.
+        open
+          ? 'border-transparent bg-maroon-deep'
+          : scrolled
+            ? 'border-white/10 bg-maroon/70 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.6)] backdrop-blur-[18px] backdrop-saturate-[1.7] supports-[not(backdrop-filter:blur(1px))]:bg-maroon'
+            : 'border-transparent bg-maroon backdrop-blur-0'
       }`}
     >
       <div className="container-x flex h-[4.5rem] items-center justify-between gap-6">
@@ -46,7 +72,7 @@ export function Header({ brand }: { brand: string }) {
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 lg:gap-2">
+          <ul className="flex items-center gap-1 lg:gap-3">
             {NAV.map((item) => {
               const active = isActive(item.href)
               return (
@@ -54,18 +80,17 @@ export function Header({ brand }: { brand: string }) {
                   <Link
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative rounded-full px-4 py-2 text-[0.95rem] font-bold transition-colors ${
-                      active ? 'text-ink' : 'text-cream/85 hover:text-cream'
+                    className={`group relative block px-3 py-2 text-[0.92rem] font-semibold transition-colors ${
+                      active ? 'text-cream' : 'text-cream/70 hover:text-cream'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        className="absolute inset-0 -z-0 rounded-full bg-marigold"
-                        transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                      />
-                    )}
-                    <span className="relative">{item.label}</span>
+                    {item.label}
+                    <span
+                      aria-hidden
+                      className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-marigold transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                      }`}
+                    />
                   </Link>
                 </li>
               )
@@ -73,22 +98,22 @@ export function Header({ brand }: { brand: string }) {
           </ul>
         </nav>
 
-        <Link href="/experiences" className="btn btn-primary hidden !min-h-10 !py-2 text-sm lg:inline-flex">
-          Find an experience
+        <Link href="/experiences" className="btn btn-primary hidden !min-h-10 !px-5 !py-2 text-sm lg:inline-flex">
+          Find an experience <Icon name="arrow" className="arrow h-4 w-4" />
         </Link>
 
         <button
           type="button"
-          className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-cream/10 text-cream md:hidden"
+          className="relative z-10 flex h-11 items-center gap-3 rounded-full px-2 text-sm font-semibold text-cream md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="relative block h-3.5 w-5">
-            <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
-            <span className={`absolute left-0 top-1.5 h-0.5 w-5 rounded bg-current transition-opacity ${open ? 'opacity-0' : ''}`} />
-            <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? 'top-1.5 -rotate-45' : 'top-3'}`} />
+          <span aria-hidden>{open ? 'Close' : 'Menu'}</span>
+          <span className="relative block h-3 w-6">
+            <span className={`absolute left-0 h-px w-6 bg-current transition-all duration-500 ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
+            <span className={`absolute left-0 h-px w-6 bg-current transition-all duration-500 ${open ? 'top-1.5 -rotate-45' : 'top-3'}`} />
           </span>
         </button>
       </div>
@@ -97,41 +122,37 @@ export function Header({ brand }: { brand: string }) {
         {open && (
           <motion.div
             id="mobile-nav"
-            initial={{ clipPath: 'circle(0% at 92% 2rem)' }}
-            animate={{ clipPath: 'circle(150% at 92% 2rem)' }}
-            exit={{ clipPath: 'circle(0% at 92% 2rem)' }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 top-0 z-0 flex flex-col bg-maroon px-6 pb-10 pt-28 text-cream md:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-0 flex flex-col bg-maroon-deep px-6 pb-10 pt-28 text-cream md:hidden"
           >
-            <div className="weave absolute left-0 right-0 top-[4.5rem] h-1.5 opacity-80" aria-hidden />
             <nav aria-label="Mobile">
-              <ul className="space-y-1">
+              <ul>
                 {NAV.map((item, i) => (
-                  <motion.li
-                    key={item.href}
-                    initial={{ opacity: 0, x: 24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.12 + i * 0.05 }}
-                  >
-                    <Link
-                      href={item.href}
-                      aria-current={isActive(item.href) ? 'page' : undefined}
-                      className={`flex items-baseline gap-4 py-2 font-display text-5xl font-bold tracking-tight ${
-                        isActive(item.href) ? 'text-marigold' : ''
-                      }`}
-                    >
-                      <span className="font-sans text-xs font-bold text-cream/50">0{i + 1}</span>
-                      {item.label}
-                    </Link>
-                  </motion.li>
+                  <li key={item.href} className="overflow-hidden border-b border-cream/10">
+                    <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ delay: 0.2 + i * 0.06, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item.href) ? 'page' : undefined}
+                        className={`flex items-baseline justify-between py-4 font-display text-[2.6rem] font-semibold tracking-tight ${
+                          isActive(item.href) ? 'text-marigold' : ''
+                        }`}
+                      >
+                        {item.label}
+                        <span className="font-serif text-lg italic text-cream/40">0{i + 1}</span>
+                      </Link>
+                    </motion.div>
+                  </li>
                 ))}
               </ul>
             </nav>
-            <div className="mt-auto">
+            <motion.div className="mt-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
               <Link href="/experiences" className="btn btn-primary w-full">
-                Find an experience
+                Find an experience <Icon name="arrow" className="arrow h-4 w-4" />
               </Link>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

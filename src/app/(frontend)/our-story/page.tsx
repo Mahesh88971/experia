@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
-import { Highlight } from '@/components/home/Sections'
 import { Gallery } from '@/components/experience/Gallery'
 import { Img } from '@/components/site/Img'
+import { ParallaxImage } from '@/components/site/ParallaxImage'
 import { Reveal } from '@/components/site/Reveal'
 import { WaySequence } from '@/components/site/WaySequence'
 import { isSafeHttpUrl, rel } from '@/lib/format'
 import { getOurStory, getSettings, getStoryCollections } from '@/lib/payload'
 import type { Media } from '@/payload-types'
+import { Icon } from '@/components/site/Icon'
+import { HeroWords, RevealText } from '@/components/site/RevealText'
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getOurStory()
@@ -41,14 +43,12 @@ export default async function OurStoryPage() {
           <Reveal className="lg:col-span-7">
             <p className="kicker text-marigold">{story.hero?.kicker || 'Our Story'}</p>
             <h1 className="display-xl mt-6">
-              <Highlight text={story.hero?.headline || "There's more to a place than what you *see*."} className="text-marigold" />
+              <HeroWords text={story.hero?.headline || "There's more to a place than what you *see*."} accentClassName="text-marigold" />
             </h1>
-            {story.hero?.tagline && <p className="mt-6 font-display text-3xl italic text-blush">{story.hero.tagline}</p>}
+            {story.hero?.tagline && <p className="mt-6 font-serif text-3xl italic text-blush">{story.hero.tagline}</p>}
             <p className="mt-6 max-w-xl text-lg text-cream/80">{story.hero?.body}</p>
           </Reveal>
-          <Reveal delay={0.15} className="relative aspect-[4/5] overflow-hidden rounded-[3rem_0.75rem_3rem_3rem] lg:col-span-5">
-            <Img media={story.hero?.image} priority sizes="(min-width: 1024px) 40vw, 100vw" size="hero" />
-          </Reveal>
+          <ParallaxImage media={story.hero?.image} priority className="arch aspect-[4/5] lg:col-span-5" sizes="(min-width: 1024px) 40vw, 100vw" size="hero" />
         </div>
       </section>
     ),
@@ -58,9 +58,7 @@ export default async function OurStoryPage() {
           <Reveal className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="kicker text-coral">{story.believe?.kicker || 'What we believe'}</p>
-              <h2 className="display-lg mt-5 text-maroon">
-                <Highlight text={story.believe?.headline || "Don't just look around. Get *involved*."} />
-              </h2>
+              <RevealText className="display-lg mt-5 text-maroon" text={story.believe?.headline || "Don't just look around. Get *involved*."} accentClassName="text-coral" />
             </div>
             <p className="self-end text-lg text-ink-soft lg:col-span-5 lg:col-start-8">{story.believe?.body}</p>
           </Reveal>
@@ -69,7 +67,7 @@ export default async function OurStoryPage() {
               {story.believe!.examples!.map((e, i) => (
                 <li key={e.id ?? i} className={i === 1 ? 'md:mt-16' : ''}>
                   <Reveal delay={i * 0.08}>
-                    <div className={`relative aspect-[4/5] overflow-hidden ${['rounded-[3rem_0.75rem_3rem_3rem]', 'rounded-[0.75rem_3rem_3rem_3rem]', 'rounded-[3rem_3rem_0.75rem_3rem]'][i % 3]}`}>
+                    <div className={`relative aspect-[4/5] overflow-hidden ${['arch', 'rounded-2xl', 'arch'][i % 3]}`}>
                       <Img media={e.image} sizes="(min-width: 768px) 30vw, 100vw" size="card" />
                     </div>
                     <h3 className="mt-5 font-display text-2xl font-bold text-ink">{e.title}</h3>
@@ -101,9 +99,7 @@ export default async function OurStoryPage() {
         <div className="container-x">
           <Reveal>
             <p className="kicker text-coral">{story.people?.kicker || 'The people behind the experience'}</p>
-            <h2 className="display-lg mt-5 max-w-4xl text-maroon">
-              <Highlight text={story.people?.headline || 'Every great experience begins with *people*.'} />
-            </h2>
+            <RevealText className="display-lg mt-5 max-w-4xl text-maroon" text={story.people?.headline || 'Every great experience begins with *people*.'} accentClassName="text-coral" />
             {story.people?.body && <p className="mt-6 max-w-2xl text-lg text-ink-soft">{story.people.body}</p>}
           </Reveal>
           {c.practitioners.length > 0 ? (
@@ -111,7 +107,7 @@ export default async function OurStoryPage() {
               {c.practitioners.map((p, i) => (
                 <li key={p.id}>
                   <Reveal delay={i * 0.06}>
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-[2rem]">
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                       <Img media={p.portrait} sizes="(min-width: 1024px) 22vw, 50vw" size="card" />
                     </div>
                     <h3 className="mt-4 font-display text-2xl font-bold">{p.name}</h3>
@@ -132,9 +128,7 @@ export default async function OurStoryPage() {
     roots: (
       <section className="bg-ink py-24 text-cream md:py-32">
         <div className="container-x grid items-center gap-12 lg:grid-cols-12">
-          <Reveal className="relative aspect-[5/4] overflow-hidden rounded-[0.75rem_3rem_3rem_3rem] lg:col-span-5">
-            <Img media={story.roots?.image} sizes="(min-width: 1024px) 40vw, 100vw" size="card" />
-          </Reveal>
+          <ParallaxImage media={story.roots?.image} className="arch-sm aspect-[4/5] lg:col-span-5" sizes="(min-width: 1024px) 40vw, 100vw" />
           <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
             <p className="kicker text-marigold">{story.roots?.kicker || 'Our roots'}</p>
             <h2 className="display-md mt-5">{story.roots?.headline}</h2>
@@ -168,7 +162,7 @@ export default async function OurStoryPage() {
             </Reveal>
             <ul className="mt-12 grid gap-6 md:grid-cols-2">
               {c.engagements.map((e) => (
-                <li key={e.id} className="overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/10">
+                <li key={e.id} className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10">
                   <div className="relative aspect-[16/10]">
                     <Img media={e.photo} sizes="(min-width: 768px) 45vw, 100vw" size="card" />
                   </div>
@@ -246,7 +240,7 @@ export default async function OurStoryPage() {
                 <h3 className="font-display text-3xl font-bold">{story.moments?.pressHeadline || 'In the news'}</h3>
                 <ul className="mt-8 grid gap-6 md:grid-cols-3">
                   {c.press.map((p) => (
-                    <li key={p.id} className="rounded-[2rem] bg-white p-5 ring-1 ring-ink/10">
+                    <li key={p.id} className="rounded-2xl bg-white p-5 ring-1 ring-ink/10">
                       <a
                         href={mediaHref(p.image)}
                         target="_blank"
@@ -263,7 +257,7 @@ export default async function OurStoryPage() {
                       <p className="mt-1 font-display text-xl font-bold leading-tight">{p.headline}</p>
                       {isSafeHttpUrl(p.url) && (
                         <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-bold text-maroon underline">
-                          Read the source ↗
+                          Read the source <Icon name="arrowUpRight" className="arrow h-4 w-4" />
                         </a>
                       )}
                     </li>
@@ -278,12 +272,10 @@ export default async function OurStoryPage() {
       <section className="grain relative overflow-hidden bg-maroon py-28 text-center text-cream md:py-36">
         <div className="container-x relative">
           <Reveal>
-            <h2 className="display-lg mx-auto max-w-4xl">
-              <Highlight text={story.closing?.headline || "And now, we'd love you to be part of the *story*."} className="text-marigold" />
-            </h2>
+            <RevealText className="display-lg mx-auto max-w-4xl" text={story.closing?.headline || "And now, we'd love you to be part of the *story*."} accentClassName="text-marigold" />
             {story.closing?.body && <p className="mx-auto mt-6 max-w-2xl text-lg text-cream/80">{story.closing.body}</p>}
             <Link href={story.closing?.cta?.href || '/experiences'} className="btn btn-primary mt-10">
-              {story.closing?.cta?.label || 'Explore Experiences'} <span aria-hidden>→</span>
+              {story.closing?.cta?.label || 'Explore Experiences'} <Icon name="arrow" className="arrow h-4 w-4" />
             </Link>
           </Reveal>
         </div>

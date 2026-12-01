@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
+    formats: ['image/avif', 'image/webp'],
+    qualities: [75, 80],
+    // Long browser/CDN cache for optimised photos (they change name when replaced).
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

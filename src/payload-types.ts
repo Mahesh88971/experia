@@ -484,9 +484,17 @@ export interface Media {
    */
   alt: string;
   caption?: string | null;
+  /**
+   * Photographer and licence. Shown on the Photo credits page. Required for Creative Commons images.
+   */
   credit?: string | null;
   /**
-   * Marks development artwork that is not a real Experia photograph. Replace these before launch — the dashboard lists them.
+   * Where the image came from (e.g. its Wikimedia Commons page).
+   */
+  sourceUrl?: string | null;
+  graded?: boolean | null;
+  /**
+   * Tick for images that were not taken at an Experia experience (licensed stand-ins or development artwork). The dashboard counts these so they can be replaced with Experia’s own photographs.
    */
   isPlaceholder?: boolean | null;
   updatedAt: string;
@@ -1139,6 +1147,8 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   credit?: T;
+  sourceUrl?: T;
+  graded?: T;
   isPlaceholder?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Manrope } from 'next/font/google'
+import { Bricolage_Grotesque, Instrument_Serif, Manrope } from 'next/font/google'
 import { draftMode } from 'next/headers'
 import Script from 'next/script'
 import React from 'react'
@@ -12,8 +12,9 @@ import './styles.css'
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' })
 const sans = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' })
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument', display: 'swap' })
 
-export const viewport: Viewport = { themeColor: '#852B46' }
+export const viewport: Viewport = { themeColor: '#7A1C2E' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings()
@@ -37,16 +38,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const analyticsId = settings.analyticsId?.trim()
 
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${serif.variable}`}>
       <body className="min-h-dvh overflow-x-clip">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-marigold focus:px-5 focus:py-3 focus:font-bold"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-marigold focus:text-ink focus:px-5 focus:py-3 focus:font-bold"
         >
           Skip to content
         </a>
         {draft.isEnabled && (
-          <div className="sticky top-0 z-[90] flex items-center justify-center gap-4 bg-turquoise px-4 py-2 text-sm font-bold text-ink">
+          <div className="sticky top-0 z-[90] flex items-center justify-center gap-4 bg-turquoise px-4 py-2 text-sm font-bold text-cream">
             Preview mode — you are seeing unpublished drafts.
             <a className="underline" href="/next/exit-preview">
               Exit preview

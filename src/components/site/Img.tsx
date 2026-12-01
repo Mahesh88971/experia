@@ -1,5 +1,6 @@
+'use client'
 import Image from 'next/image'
-import React from 'react'
+import React, { useState } from 'react'
 import type { Media } from '@/payload-types'
 import { mediaSrc, rel, type Rel } from '@/lib/format'
 
@@ -9,41 +10,44 @@ type Props = {
   priority?: boolean
   className?: string
   size?: 'thumb' | 'card' | 'hero'
-  /** Hide the "placeholder" badge (e.g. on tiny thumbnails). */
-  quietPlaceholder?: boolean
   alt?: string
+  /** @deprecated kept for compatibility; badges are no longer shown */
+  quietPlaceholder?: boolean
 }
 
 /**
- * Fills its (relative-positioned) parent. Respects the focal point set in the
- * Media library and visibly flags development placeholder artwork so it is
- * never mistaken for real Experia photography.
+ * Fills its (relative-positioned) parent and respects the focal point set in
+ * the Media library. Photos settle in with a soft fade and de-zoom once loaded
+ * (priority images show immediately so the first paint is never delayed).
+ * Photo credits for licensed stand-in images are listed on /credits.
  */
-export function Img({ media, sizes = '100vw', priority, className = '', size, quietPlaceholder, alt }: Props) {
+export function Img({ media, sizes = '100vw', priority, className = '', size, alt }: Props) {
+  const [loaded, setLoaded] = useState(Boolean(priority))
   const m = rel(media)
   const src = mediaSrc(m, size)
   if (!m || !src) {
-    return <div className={`absolute inset-0 bg-gradient-to-br from-rose to-maroon ${className}`} aria-hidden />
+    return <div className={`absolute inset-0 bg-gradient-to-br from-rose/60 to-maroon ${className}`} aria-hidden />
   }
   const objectPosition = `${m.focalX ?? 50}% ${m.focalY ?? 50}%`
   const isSvg = m.mimeType === 'image/svg+xml'
   return (
     <>
+      {/* Warm sandstone tone while the photo loads */}
+      <span aria-hidden className="absolute inset-0 bg-cream-deep" />
       <Image
         src={src}
         alt={alt ?? m.alt ?? ''}
         fill
         sizes={sizes}
         priority={priority}
+        quality={80}
         unoptimized={isSvg}
-        className={`object-cover ${className}`}
+        onLoad={() => setLoaded(true)}
+        className={`object-cover transition-[opacity,transform] duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          loaded ? 'scale-100 opacity-100' : 'scale-[1.06] opacity-0'
+        } ${className}`}
         style={{ objectPosition }}
       />
-      {m.isPlaceholder && !quietPlaceholder && (
-        <span className="pointer-events-none absolute bottom-2 right-2 z-[1] rounded-full bg-ink/70 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-cream backdrop-blur">
-          Placeholder image
-        </span>
-      )}
     </>
   )
 }

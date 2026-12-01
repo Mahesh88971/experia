@@ -3,8 +3,8 @@ import { toCard } from '@/lib/cards'
 import { rel } from '@/lib/format'
 import { getDestinations, getExperiences, getPageCopy } from '@/lib/payload'
 import type { Media } from '@/payload-types'
-import { Highlight } from '../home/Sections'
 import { DestinationExplorer, type DestinationView } from './DestinationExplorer'
+import { HeroWords } from '../site/RevealText'
 
 export async function DestinationsPage({ slug }: { slug?: string }) {
   const [destinations, experiences, copy] = await Promise.all([getDestinations(), getExperiences(), getPageCopy()])
@@ -34,7 +34,7 @@ export async function DestinationsPage({ slug }: { slug?: string }) {
       <header className="container-x pb-14 pt-16 text-center md:pt-24">
         <p className="kicker justify-center text-coral">Destinations</p>
         <h1 className="display-xl mt-5 text-maroon">
-          <Highlight text={copy.destinations?.headline || 'Where to *next*?'} />
+          <HeroWords text={copy.destinations?.headline || 'Where to *next*?'} accentClassName="text-coral" />
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg text-ink-soft">
           {copy.destinations?.body || 'Three destinations. Countless stories to step into.'}

@@ -7,15 +7,15 @@ import {
   DestinationsSection,
   FeaturedSection,
   HelloSection,
-  Highlight,
+  PhotoRibbon,
   PrivateSection,
 } from '@/components/home/Sections'
-import { Reveal } from '@/components/site/Reveal'
-import { WaySequence } from '@/components/site/WaySequence'
+import { WayScroller } from '@/components/home/WayScroller'
+import { ScrollMarquee } from '@/components/site/ScrollMarquee'
 import { toCard } from '@/lib/cards'
-import { rels } from '@/lib/format'
+import { rel, rels } from '@/lib/format'
 import { getDestinations, getExperiences, getHome, getMoods, getSettings } from '@/lib/payload'
-import type { Experience } from '@/payload-types'
+import type { Experience, Media } from '@/payload-types'
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHome()
@@ -45,32 +45,39 @@ export default async function HomePage() {
     toCard(experiences.find((x) => x.id === e.id) ?? e),
   )
 
+  // A moving ribbon of photographs drawn from the moods and destinations already in the CMS.
+  const seen = new Set<number>()
+  const ribbon = [...moods.map((m) => rel<Media>(m.image)), ...destinations.map((d) => rel<Media>(d.cardImage) ?? rel<Media>(d.heroImage))]
+    .filter((m): m is Media => Boolean(m) && !seen.has(m!.id) && Boolean(seen.add(m!.id)))
+
   const order = home.sections?.length ? home.sections.filter((s) => s.visible).map((s) => s.section) : DEFAULT_ORDER
 
   const render: Record<string, React.ReactNode> = {
     hero: <Hero hero={home.hero} />,
     intro: <HelloSection intro={home.intro} />,
-    curiosity: <CuriositySection curiosity={home.curiosity} moods={moods} />,
-    featured: <FeaturedSection featured={home.featured} cards={featuredCards} />,
+    curiosity: (
+      <>
+        <CuriositySection curiosity={home.curiosity} moods={moods} />
+        <PhotoRibbon images={ribbon} />
+      </>
+    ),
+    featured: (
+      <>
+        <FeaturedSection featured={home.featured} cards={featuredCards} />
+        <ScrollMarquee words={['Craft', 'Rhythm', 'Heritage', 'Taste', 'Stories', 'People']} />
+      </>
+    ),
     destinations: <DestinationsSection copy={home.destinations} destinations={destinations} />,
     way: (
-      <section className="relative overflow-hidden bg-turquoise-deep py-24 md:py-32">
-        <div className="container-x">
-          <Reveal className="mx-auto max-w-3xl text-center text-cream">
-            <p className="kicker justify-center text-marigold">The Experia Way</p>
-            <h2 className="display-lg mt-5">
-              <Highlight text={home.way?.headline || 'Less watching. More *experiencing*.'} />
-            </h2>
-            {home.way?.body && <p className="mt-6 text-lg text-cream/80">{home.way.body}</p>}
-          </Reveal>
-          <div className="mt-16">
-            <WaySequence steps={settings.experiaWay ?? []} />
-          </div>
-        </div>
-      </section>
+      <WayScroller
+        steps={settings.experiaWay ?? []}
+        headline={home.way?.headline || 'Less watching. More *experiencing*.'}
+        body={home.way?.body}
+        image={rel<Media>(home.private?.image) ?? rel<Media>(home.hero?.image)}
+      />
     ),
     private: <PrivateSection data={home.private} />,
-    closing: <ClosingSection data={home.closing} />,
+    closing: <ClosingSection data={home.closing} image={rel<Media>(home.hero?.image)} />,
   }
 
   return <>{order.map((key) => <React.Fragment key={key}>{render[key]}</React.Fragment>)}</>

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn } from '../access'
+import { validateHttpUrl } from '../fields/shared'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
 export const Media: CollectionConfig = {
@@ -42,16 +43,34 @@ export const Media: CollectionConfig = {
       admin: { description: 'Describe what is in the image for people using screen readers.' },
     },
     { name: 'caption', type: 'text' },
-    { name: 'credit', label: 'Photo credit', type: 'text' },
+    {
+      name: 'credit',
+      label: 'Photo credit',
+      type: 'text',
+      admin: { description: 'Photographer and licence. Shown on the Photo credits page. Required for Creative Commons images.' },
+    },
+    {
+      name: 'sourceUrl',
+      label: 'Source link',
+      type: 'text',
+      validate: validateHttpUrl,
+      admin: { description: 'Where the image came from (e.g. its Wikimedia Commons page).' },
+    },
+    {
+      name: 'graded',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { hidden: true },
+    },
     {
       name: 'isPlaceholder',
-      label: 'Placeholder image',
+      label: 'Stand-in image',
       type: 'checkbox',
       defaultValue: false,
       admin: {
         position: 'sidebar',
         description:
-          'Marks development artwork that is not a real Experia photograph. Replace these before launch — the dashboard lists them.',
+          'Tick for images that were not taken at an Experia experience (licensed stand-ins or development artwork). The dashboard counts these so they can be replaced with Experia’s own photographs.',
       },
     },
   ],

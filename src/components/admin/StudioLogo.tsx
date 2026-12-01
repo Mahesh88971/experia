@@ -19,10 +19,10 @@ export function StudioIcon() {
 function StudioMark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="14" fill="#852B46" />
-      <path d="M14 33c4-10 8-17 10-17s4 9 10 17" stroke="#F4B942" strokeWidth="3.4" fill="none" strokeLinecap="round" />
-      <circle cx="24" cy="12" r="3" fill="#F46D5B" />
-      <path d="M12 37h24" stroke="#18AFA5" strokeWidth="3" strokeLinecap="round" />
+      <rect width="48" height="48" rx="14" fill="#7A1C2E" />
+      <path d="M14 33c4-10 8-17 10-17s4 9 10 17" stroke="#F2A93B" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+      <circle cx="24" cy="12" r="3" fill="#D9572F" />
+      <path d="M12 37h24" stroke="#1F8A7A" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 }

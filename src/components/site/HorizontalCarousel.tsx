@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Icon } from './Icon'
 
 type Props = {
   label: string
@@ -144,18 +145,14 @@ export function HorizontalCarousel({
             disabled={edges.start}
             aria-label={`Previous — ${label}`}
             className={`flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] text-lg font-bold transition disabled:opacity-30 ${btn}`}
-          >
-            ←
-          </button>
+          ><Icon name="arrowLeft" className="h-5 w-5" /></button>
           <button
             type="button"
             onClick={() => step(1)}
             disabled={edges.end}
             aria-label={`Next — ${label}`}
             className={`flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] text-lg font-bold transition disabled:opacity-30 ${btn}`}
-          >
-            →
-          </button>
+          ><Icon name="arrow" className="h-5 w-5" /></button>
         </div>
       </div>
     </div>

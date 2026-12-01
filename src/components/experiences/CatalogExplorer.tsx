@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 import { DURATION_BUCKETS, type DurationBucket, type ExperienceCardData } from '@/lib/cards'
 import { ExperienceCard } from '../site/ExperienceCard'
+import { Icon } from '../site/Icon'
 
 type Option = { value: string; label: string }
 type Mood = { slug: string; prompt: string; title: string; accent?: string | null }
@@ -176,7 +177,7 @@ export function CatalogExplorer({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => set('mood', selected ? '' : m.slug)}
-                    className={`group flex w-full items-center justify-between gap-4 rounded-[1.75rem] px-6 py-5 text-left font-display text-2xl font-semibold transition-all duration-300 md:text-3xl ${
+                    className={`group flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-5 text-left font-display text-2xl font-semibold transition-all duration-300 md:text-3xl ${
                       selected
                         ? `${ACCENT_BG[m.accent ?? 'marigold']} scale-[1.01] shadow-lg`
                         : 'bg-white text-ink hover:-translate-y-0.5 hover:shadow-md'
@@ -187,7 +188,7 @@ export function CatalogExplorer({
                       aria-hidden
                       className={`text-xl transition-transform ${selected ? 'rotate-45' : 'group-hover:translate-x-1'}`}
                     >
-                      {selected ? '+' : '→'}
+                      {selected ? <Icon name="close" className="h-5 w-5" /> : <Icon name="arrow" className="h-5 w-5" />}
                     </span>
                   </button>
                 </li>
@@ -208,9 +209,7 @@ export function CatalogExplorer({
               <span
                 aria-hidden
                 className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-lg text-ink-soft"
-              >
-                ⌕
-              </span>
+              ><Icon name="search" className="h-5 w-5" /></span>
               <input
                 type="search"
                 value={filters.q}
@@ -315,7 +314,7 @@ export function CatalogExplorer({
       </motion.ul>
 
       {results.length === 0 && (
-        <div className="mt-6 rounded-[2rem] border-2 border-dashed border-maroon/25 p-12 text-center">
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-maroon/25 p-12 text-center">
           <p className="font-display text-3xl font-bold text-maroon">Nothing matches — yet.</p>
           <p className="mt-2 text-ink-soft">
             Try fewer filters, or tell us what you’re looking for and we’ll curate it.

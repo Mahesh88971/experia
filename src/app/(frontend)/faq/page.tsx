@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import { FaqExplorer } from '@/components/faq/FaqExplorer'
-import { Highlight } from '@/components/home/Sections'
 import { ContactBlock } from '@/components/site/ContactBlock'
 import { getFaqs, getPageCopy, getSettings } from '@/lib/payload'
+import { HeroWords } from '@/components/site/RevealText'
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy()
@@ -35,7 +35,7 @@ export default async function FaqPage() {
       <header className="container-x pb-14 pt-16 md:pt-24">
         <p className="kicker text-coral">FAQ</p>
         <h1 className="display-xl mt-5 max-w-5xl text-maroon">
-          <Highlight text={copy.faq?.headline || 'Good to know *before* you go.'} />
+          <HeroWords text={copy.faq?.headline || 'Good to know *before* you go.'} accentClassName="text-coral" />
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-ink-soft">
           {copy.faq?.body || 'New experiences are exciting. Figuring out the details should be easy.'}

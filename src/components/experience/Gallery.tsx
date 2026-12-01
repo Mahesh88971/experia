@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { Media } from '@/payload-types'
 import { Img } from '../site/Img'
+import { Icon } from '../site/Icon'
 
 type Item = { image: Media; caption?: string | null }
 
@@ -50,7 +51,7 @@ export function Gallery({ items, label = 'Experience gallery' }: { items: Item[]
                 lastTrigger.current = e.currentTarget
                 setOpen(i)
               }}
-              className="group relative block h-full w-full overflow-hidden rounded-[1.5rem]"
+              className="group relative block h-full w-full overflow-hidden rounded-2xl"
               aria-label={`Open photo: ${it.caption || it.image.alt}`}
             >
               <span className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
@@ -88,13 +89,9 @@ export function Gallery({ items, label = 'Experience gallery' }: { items: Item[]
               </div>
             </motion.figure>
             <div className="flex items-center justify-between gap-4">
-              <button type="button" onClick={() => move(-1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-cream/10 text-xl hover:bg-cream/20" aria-label="Previous photo">
-                ←
-              </button>
+              <button type="button" onClick={() => move(-1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-cream/10 text-xl hover:bg-cream/20" aria-label="Previous photo"><Icon name="arrowLeft" className="h-5 w-5" /></button>
               <p className="flex-1 text-center text-sm text-cream/85">{current.caption || current.image.caption || current.image.alt}</p>
-              <button type="button" onClick={() => move(1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-cream/10 text-xl hover:bg-cream/20" aria-label="Next photo">
-                →
-              </button>
+              <button type="button" onClick={() => move(1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-cream/10 text-xl hover:bg-cream/20" aria-label="Next photo"><Icon name="arrow" className="h-5 w-5" /></button>
             </div>
           </motion.div>
         )}

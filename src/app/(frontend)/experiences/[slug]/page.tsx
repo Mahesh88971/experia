@@ -22,6 +22,9 @@ import {
 } from '@/lib/format'
 import { getExperienceBySlug, getExperiences, getSettings } from '@/lib/payload'
 import type { Category, Destination, Media } from '@/payload-types'
+import { Icon } from '@/components/site/Icon'
+import { HeroWords } from '@/components/site/RevealText'
+import { ParallaxImage } from '@/components/site/ParallaxImage'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -135,10 +138,11 @@ export default async function ExperiencePage({ params }: Props) {
           {heroVideo ? (
             <video className="h-full w-full object-cover" src={heroVideo} autoPlay muted loop playsInline aria-hidden />
           ) : (
-            <Img media={exp.heroImage} priority sizes="100vw" size="hero" />
+            <div className="anim-kenburns absolute inset-0"><Img media={exp.heroImage} priority sizes="100vw" size="hero" /></div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-maroon via-maroon/80 to-maroon/10" aria-hidden />
-          <div className="absolute inset-0 bg-gradient-to-t from-maroon/70 to-transparent" aria-hidden />
+          {/* Lighter scrim than before so the photo shows through the glass panels */}
+          <div className="absolute inset-0 bg-gradient-to-r from-maroon-deep/85 via-maroon-deep/45 to-transparent" aria-hidden />
+          <div className="absolute inset-0 bg-gradient-to-t from-maroon-deep/75 via-transparent to-maroon-deep/30" aria-hidden />
         </div>
         <div className="container-x flex min-h-[86svh] flex-col justify-end pb-14 pt-24">
           <nav aria-label="Breadcrumb" className="mb-auto text-sm font-semibold text-cream/70">
@@ -162,17 +166,17 @@ export default async function ExperiencePage({ params }: Props) {
                 </span>
               ))}
               {(exp.locationLabel || destination) && (
-                <span className="chip bg-cream/15 text-cream backdrop-blur">📍 {exp.locationLabel || destination?.name}</span>
+                <span className="glass chip"><Icon name="pin" /> {exp.locationLabel || destination?.name}</span>
               )}
             </div>
-            <h1 className="display-xl mt-6">{exp.title}</h1>
-            {exp.subtitle && <p className="mt-5 font-display text-2xl italic text-blush md:text-3xl">{exp.subtitle}</p>}
+            <h1 className="display-xl mt-6"><HeroWords text={exp.title} /></h1>
+            {exp.subtitle && <p className="mt-5 font-serif text-2xl italic text-blush md:text-3xl">{exp.subtitle}</p>}
             {exp.heroIntro && <p className="mt-6 max-w-2xl text-lg text-cream/85">{exp.heroIntro}</p>}
           </div>
           {facts.length > 0 && (
-            <dl className="mt-10 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-3xl bg-cream/15 backdrop-blur md:grid-cols-4">
-              {facts.map((f) => (
-                <div key={f.label} className="bg-maroon/40 px-5 py-4">
+            <dl className="glass mt-10 grid max-w-4xl grid-cols-2 rounded-2xl md:flex">
+              {facts.map((f, i) => (
+                <div key={f.label} className={`px-5 py-4 md:flex-1 ${i > 0 ? 'md:border-l md:border-cream/15' : ''} ${i % 2 === 1 ? 'border-l border-cream/15 md:border-l' : ''} ${i > 1 ? 'border-t border-cream/15 md:border-t-0' : ''}`}>
                   <dt className="text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-marigold">{f.label}</dt>
                   <dd className="mt-1 font-semibold">{f.value}</dd>
                 </div>
@@ -181,7 +185,7 @@ export default async function ExperiencePage({ params }: Props) {
           )}
           {packages.length > 0 && (
             <a href="#packages" className="btn btn-primary mt-8 self-start">
-              Choose your experience <span aria-hidden>↓</span>
+              Choose your experience <Icon name="arrow" className="arrow h-4 w-4 rotate-90" />
             </a>
           )}
         </div>
@@ -205,9 +209,7 @@ export default async function ExperiencePage({ params }: Props) {
                 <ul className="mt-10 grid gap-3 sm:grid-cols-2">
                   {list(exp.highlights).map((h, i) => (
                     <li key={i} className="flex gap-3 rounded-2xl bg-cream-deep px-5 py-4 font-semibold">
-                      <span aria-hidden className="text-coral">
-                        ✦
-                      </span>
+                      <Icon name="spark" className="mt-0.5 h-4 w-4 shrink-0 text-coral" />
                       {h}
                     </li>
                   ))}
@@ -232,11 +234,12 @@ export default async function ExperiencePage({ params }: Props) {
                 const flip = i % 2 === 1
                 return (
                   <li key={a.id ?? i} className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
-                    <Reveal className={`relative aspect-[4/3] overflow-hidden md:col-span-7 ${flip ? 'md:order-2 rounded-[0.75rem_3rem_3rem_3rem]' : 'rounded-[3rem_0.75rem_3rem_3rem]'}`}>
-                      {img ? <Img media={img} sizes="(min-width: 768px) 55vw, 100vw" size="card" /> : <div className="absolute inset-0 bg-rose" />}
-                    </Reveal>
+                    <div className={`md:col-span-7 ${flip ? 'md:order-2' : ''}`}>
+                      <ParallaxImage media={img} className={`aspect-[4/3] ${flip ? 'rounded-2xl' : 'arch-sm'}`} sizes="(min-width: 768px) 55vw, 100vw" />
+                      {img?.caption && <p className="mt-3 font-serif text-sm italic text-cream/55">{img.caption}</p>}
+                    </div>
                     <Reveal delay={0.1} className={`md:col-span-5 ${flip ? 'md:order-1' : ''}`}>
-                      <span className="font-display text-7xl font-bold text-marigold/90">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="font-serif text-6xl italic text-marigold">{String(i + 1).padStart(2, '0')}</span>
                       <h3 className="mt-2 font-display text-4xl font-bold leading-tight">{a.title}</h3>
                       <p className="mt-4 text-lg text-cream/80">{a.description}</p>
                       {a.packageNote && <p className="chip mt-5 bg-turquoise text-ink">{a.packageNote}</p>}
@@ -265,7 +268,7 @@ export default async function ExperiencePage({ params }: Props) {
             </Reveal>
             <div className="lg:col-span-7">
               {(exp.itinerary?.length ?? 0) > 0 && (
-                <details className="group rounded-[2rem] bg-white p-6 ring-1 ring-ink/10 open:ring-maroon/30 md:p-8">
+                <details className="group rounded-2xl bg-white p-6 ring-1 ring-ink/10 open:ring-maroon/30 md:p-8">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-2xl font-bold text-ink [&::-webkit-details-marker]:hidden">
                     Detailed itinerary
                     <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-maroon transition-transform group-open:rotate-45">
@@ -285,7 +288,7 @@ export default async function ExperiencePage({ params }: Props) {
                 </details>
               )}
               {exp.culturalSignificance && (
-                <div className="mt-6 rounded-[2rem] bg-blush p-7">
+                <div className="mt-6 rounded-2xl bg-blush p-7">
                   <p className="kicker text-maroon">Cultural significance</p>
                   <Prose text={exp.culturalSignificance} className="mt-4 text-ink" />
                 </div>
@@ -343,7 +346,7 @@ export default async function ExperiencePage({ params }: Props) {
                   {k.value}
                   {'link' in k && k.link && (
                     <a href={k.link} target="_blank" rel="noopener noreferrer" className="mt-2 block text-base font-extrabold text-maroon underline underline-offset-4">
-                      Open in Google Maps ↗
+                      Open in Google Maps <Icon name="arrowUpRight" className="arrow h-4 w-4" />
                     </a>
                   )}
                 </dd>
@@ -356,7 +359,7 @@ export default async function ExperiencePage({ params }: Props) {
             <InfoList title="Safety" items={[...list(log.safety), ...list(log.restrictions)]} />
           </div>
           {(exp.cancellationPolicy?.length || exp.reschedulingPolicy) && (
-            <div className="mt-10 rounded-[2rem] bg-cream-deep p-7 md:p-9">
+            <div className="mt-10 rounded-2xl bg-cream-deep p-7 md:p-9">
               <h3 className="font-display text-2xl font-bold text-ink">Cancellation & changes</h3>
               <ul className="mt-4 space-y-2">
                 {list(exp.cancellationPolicy).map((c, i) => (
@@ -424,7 +427,7 @@ export default async function ExperiencePage({ params }: Props) {
 function InfoList({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null
   return (
-    <div className="rounded-[2rem] bg-cream p-7">
+    <div className="rounded-2xl bg-cream p-7">
       <h3 className="font-display text-xl font-bold text-ink">{title}</h3>
       <ul className="mt-4 space-y-2.5">
         {items.map((it, i) => (

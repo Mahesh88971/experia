@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import Link from 'next/link'
 import React, { createContext, useContext, useState } from 'react'
 import { formatPrice, isSafeHttpUrl } from '@/lib/format'
+import { Icon } from '../site/Icon'
 
 export type PackageView = {
   id: string
@@ -97,7 +98,7 @@ export function PackageSelector() {
                 }
               }}
               tabIndex={isSel ? 0 : -1}
-              className={`relative overflow-hidden rounded-[2rem] p-7 text-left transition-all duration-500 ${
+              className={`relative overflow-hidden rounded-2xl p-7 text-left transition-all duration-500 ${
                 isSel
                   ? 'bg-maroon text-cream shadow-[0_30px_60px_-30px_rgba(133,43,70,0.8)]'
                   : 'bg-white text-ink ring-1 ring-ink/10 hover:ring-maroon/40'
@@ -126,8 +127,8 @@ export function PackageSelector() {
               <span
                 className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold ${isSel ? 'text-cream/80' : 'text-ink-soft'}`}
               >
-                <span>⏱ {p.duration}</span>
-                {groupLabel(p) && <span>👥 {groupLabel(p)}</span>}
+                <span className="inline-flex items-center gap-1.5"><Icon name="clock" /> {p.duration}</span>
+                {groupLabel(p) && <span className="inline-flex items-center gap-1.5"><Icon name="people" /> {groupLabel(p)}</span>}
                 {p.ageRequirement && <span>Ages {p.ageRequirement}</span>}
               </span>
               <span className="mt-6 block">
@@ -153,7 +154,7 @@ export function PackageSelector() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="mt-6 grid gap-6 rounded-[2rem] bg-cream-deep p-7 md:grid-cols-2 md:p-9"
+        className="mt-6 grid gap-6 rounded-2xl bg-cream-deep p-7 md:grid-cols-2 md:p-9"
       >
         {current.description && (
           <p className="text-lg text-ink md:col-span-2">{current.description}</p>
@@ -232,7 +233,7 @@ export function FinalBooking({ title, contactHref }: { title: string; contactHre
           continue to our secure booking partner to choose a date and pay.
         </p>
       </div>
-      <div className="rounded-[2.25rem] bg-cream p-7 text-ink lg:col-span-5 md:p-9">
+      <div className="rounded-2xl bg-cream p-7 text-ink lg:col-span-5 md:p-9">
         {packages.length > 1 && (
           <label className="block">
             <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-ink-soft">
@@ -272,7 +273,7 @@ export function FinalBooking({ title, contactHref }: { title: string; contactHre
               rel="noopener noreferrer"
               className="btn btn-primary mt-6 w-full !min-h-14 text-lg"
             >
-              Book Experience <span aria-hidden>↗</span>
+              Book Experience <Icon name="arrowUpRight" className="arrow h-4 w-4" />
             </a>
             <p className="mt-4 text-xs leading-relaxed text-ink-soft">
               Opens our booking partner’s page in a new tab, where you’ll choose a date and pay.
@@ -305,7 +306,7 @@ export function MobileBookBar() {
   if (!packages.length) return null
   const min = packages.reduce((a, b) => (b.price < a.price ? b : a))
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-full bg-ink/95 py-2 pl-6 pr-2 text-cream shadow-2xl backdrop-blur md:hidden">
+    <div className="glass-dark fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-full py-2 pl-6 pr-2 md:hidden">
       <span className="text-sm">
         from <strong className="text-marigold">{formatPrice(min.price, min.currency)}</strong>
       </span>

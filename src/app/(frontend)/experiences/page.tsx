@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 import React from 'react'
 import { CatalogExplorer } from '@/components/experiences/CatalogExplorer'
 import { EnquiryForm } from '@/components/experiences/EnquiryForm'
-import { Highlight } from '@/components/home/Sections'
 import { Img } from '@/components/site/Img'
 import { Reveal } from '@/components/site/Reveal'
+import Link from 'next/link'
 import { toCard } from '@/lib/cards'
+import { rel } from '@/lib/format'
+import type { Media } from '@/payload-types'
 import { getCategories, getDestinations, getExperiences, getMoods, getPageCopy } from '@/lib/payload'
+import { HeroWords, RevealText } from '@/components/site/RevealText'
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy()
@@ -18,6 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: '/experiences' },
   }
 }
+
+const COLLAGE = [
+  'arch left-[31%] top-0 h-[74%] w-[38%]',
+  'rounded-2xl left-0 top-[36%] h-[56%] w-[29%]',
+  'rounded-2xl right-0 top-[16%] h-[56%] w-[29%]',
+]
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -32,26 +41,56 @@ export default async function ExperiencesPage({ searchParams }: Props) {
   ])
   const initial = Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as Record<string, string>
   const page = copy.experiences
+  // Up to three experiences, featured first, for the header collage.
+  const collage = [...experiences]
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+    .slice(0, 3)
+    .map((e) => ({ slug: e.slug, title: e.title, image: rel<Media>(e.cardImage) ?? rel<Media>(e.heroImage) }))
 
   return (
     <>
-      <header className="relative overflow-hidden bg-maroon pb-20 pt-16 text-cream md:pb-28 md:pt-24">
-        <div aria-hidden className="absolute -right-20 top-10 h-72 w-72 rounded-full border-[14px] border-coral/50" />
-        <div aria-hidden className="absolute bottom-0 left-0 right-0 h-2 weave opacity-80" />
-        <div className="container-x relative">
-          <p className="kicker text-marigold">Experiences</p>
-          <h1 className="display-xl mt-5 max-w-5xl">
-            <Highlight text={page?.headline || 'Find your next *story*.'} className="text-marigold" />
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-cream/80">
-            {page?.body ||
-              'From hands-on creative encounters to heritage discoveries, find something that sparks your curiosity.'}
-          </p>
+      <header className="grain relative overflow-hidden bg-maroon pb-24 pt-14 text-cream md:pb-32 md:pt-20">
+        <div className="container-x relative z-[2] grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="kicker anim-fade text-marigold">Experiences</p>
+            <h1 className="display-xl mt-6">
+              <HeroWords text={page?.headline || 'Find your next *story*.'} accentClassName="text-marigold" />
+            </h1>
+            <p className="anim-rise mt-8 max-w-xl text-lg text-cream/80" style={{ animationDelay: '0.5s' }}>
+              {page?.body ||
+                'From hands-on creative encounters to heritage discoveries, find something that sparks your curiosity.'}
+            </p>
+            <p className="anim-rise mt-8 font-serif text-xl italic text-blush" style={{ animationDelay: '0.65s' }}>
+              {experiences.length} {experiences.length === 1 ? 'experience' : 'experiences'} across {destinations.length}{' '}
+              {destinations.length === 1 ? 'destination' : 'destinations'} — and more being curated.
+            </p>
+          </div>
+
+          {/* Collage of the experiences themselves */}
+          {collage.length > 0 && (
+            <div className="relative h-[24rem] sm:h-[30rem] lg:col-span-6 lg:h-[32rem]">
+              {collage.map((c, i) => (
+                <Link
+                  key={c.slug}
+                  href={`/experiences/${c.slug}`}
+                  data-cursor="View"
+                  className={`group anim-clipup absolute overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)] ${COLLAGE[i]}`}
+                  style={{ animationDelay: `${0.25 + i * 0.18}s` }}
+                >
+                  <span className="absolute inset-0 transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                    <Img media={c.image} priority={i === 0} sizes="(min-width: 1024px) 26vw, 50vw" size="card" />
+                  </span>
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent" aria-hidden />
+                  <span className="glass absolute inset-x-3 bottom-3 rounded-xl px-4 py-3 font-display text-base font-semibold leading-tight md:text-lg">{c.title}</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </header>
 
       <section className="container-x -mt-8 pb-28">
-        <div className="relative rounded-[2.5rem] bg-cream px-0 pt-10 md:pt-12">
+        <div className="relative rounded-2xl bg-cream px-0 pt-10 md:pt-12">
           <CatalogExplorer
             cards={experiences.map(toCard)}
             destinations={destinations.map((d) => ({ value: d.slug, label: d.name }))}
@@ -69,9 +108,7 @@ export default async function ExperiencesPage({ searchParams }: Props) {
           <div className="lg:col-span-5">
             <Reveal>
               <p className="kicker text-maroon">Private experiences</p>
-              <h2 className="display-lg mt-5 text-maroon">
-                <Highlight text={page?.privateHeadline || 'Make it *yours*.'} />
-              </h2>
+              <RevealText className="display-lg mt-5 text-maroon" text={page?.privateHeadline || 'Make it *yours*.'} accentClassName="text-coral" />
               <p className="mt-6 text-lg text-ink-soft">{page?.privateBody}</p>
             </Reveal>
             <ul className="mt-10 space-y-3">
@@ -88,7 +125,7 @@ export default async function ExperiencesPage({ searchParams }: Props) {
               ))}
             </ul>
             {page?.privateImage && (
-              <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-[3rem_0.75rem_3rem_3rem] lg:block">
+              <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden arch lg:block">
                 <Img media={page.privateImage} sizes="35vw" size="card" />
               </div>
             )}

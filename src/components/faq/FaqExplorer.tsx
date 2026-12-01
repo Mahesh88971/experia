@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import React, { useId, useMemo, useState } from 'react'
 import { paragraphs } from '@/lib/format'
+import { Icon } from '../site/Icon'
 
 type Faq = { id: number; question: string; answer: string; category: number }
 type Cat = { id: number; name: string }
@@ -32,9 +33,7 @@ export function FaqExplorer({ faqs, categories }: { faqs: Faq[]; categories: Cat
         <div className="lg:sticky lg:top-28">
           <label className="relative block">
             <span className="sr-only">Search questions</span>
-            <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl text-maroon">
-              ⌕
-            </span>
+            <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl text-maroon"><Icon name="search" className="h-5 w-5" /></span>
             <input
               type="search"
               value={query}
@@ -77,7 +76,7 @@ export function FaqExplorer({ faqs, categories }: { faqs: Faq[]; categories: Cat
           </p>
         )}
         {groups.length === 0 && (
-          <div className="rounded-[2rem] border-2 border-dashed border-maroon/25 p-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-maroon/25 p-10 text-center">
             <p className="font-display text-3xl font-bold text-maroon">No answers for that one.</p>
             <p className="mt-2 text-ink-soft">Try another word — or just ask us. We’re happy to help.</p>
             <button type="button" onClick={() => setQuery('')} className="btn btn-maroon mt-6">

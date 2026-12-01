@@ -9,6 +9,7 @@ import { ExperienceCard } from '../site/ExperienceCard'
 import { HorizontalCarousel } from '../site/HorizontalCarousel'
 import { Img } from '../site/Img'
 import { Prose } from '../site/Prose'
+import { Icon } from '../site/Icon'
 
 export type DestinationView = {
   id: number
@@ -136,35 +137,37 @@ export function DestinationExplorer({
                 animate={{
                   x: `calc(-50% + ${off * 82}%)`,
                   scale: isCenter ? 1 : 0.8,
-                  opacity: far ? 0 : isCenter ? 1 : 0.55,
-                  filter: isCenter
-                    ? 'saturate(1) brightness(1)'
-                    : 'saturate(0.55) brightness(0.85)',
+                  opacity: far ? 0 : 1,
                 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 32 }}
+                transition={{ type: 'spring', stiffness: 170, damping: 26, mass: 0.9 }}
                 style={{ zIndex: 10 - Math.abs(off), pointerEvents: far ? 'none' : 'auto' }}
-                className="absolute left-1/2 top-0 h-full w-[68vw] overflow-hidden rounded-[2.5rem] text-left shadow-[0_30px_60px_-25px_rgba(40,35,42,0.55)] sm:w-[52vw] lg:w-[34rem]"
+                className="absolute left-1/2 top-0 h-full w-[68vw] overflow-hidden arch text-left shadow-[0_30px_60px_-25px_rgba(40,35,42,0.55)] will-change-transform sm:w-[52vw] lg:w-[34rem]"
               >
                 <Img
                   media={d.cardImage ?? d.heroImage}
                   sizes="(min-width: 1024px) 34rem, 70vw"
                   size="card"
-                  quietPlaceholder={!isCenter}
+                  priority={isCenter}
                 />
                 <span
-                  className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent"
                   aria-hidden
                 />
-                <span className="absolute inset-x-0 bottom-0 p-6 text-cream md:p-8">
+                {/* Side cards dim with a cheap opacity overlay (no costly CSS filters). */}
+                <span
+                  aria-hidden
+                  className={`absolute inset-0 bg-cream transition-opacity duration-700 ${isCenter ? 'opacity-0' : 'opacity-45'}`}
+                />
+                <span className="glass absolute inset-x-3 bottom-3 block rounded-2xl p-5 text-cream md:inset-x-4 md:bottom-4 md:p-6">
                   <span className={`chip ${ACCENTS[i % ACCENTS.length]} text-ink`}>
                     {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
                   </span>
-                  <span className="mt-3 block font-display text-3xl font-bold leading-none md:text-5xl">
+                  <span className="mt-3 block font-display text-3xl font-semibold leading-none md:text-[2.6rem]">
                     {d.name}
                   </span>
                   {d.subtitle && (
                     <span
-                      className={`mt-2 block font-display text-lg italic text-blush transition-opacity ${isCenter ? 'opacity-100' : 'opacity-0'}`}
+                      className={`mt-2 block font-serif text-lg italic text-blush transition-opacity ${isCenter ? 'opacity-100' : 'opacity-0'}`}
                     >
                       {d.subtitle}
                     </span>
@@ -182,9 +185,7 @@ export function DestinationExplorer({
               onClick={() => select(index - 1)}
               aria-label="Previous destination"
               className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-maroon text-lg font-bold text-maroon transition hover:bg-maroon hover:text-cream"
-            >
-              ←
-            </button>
+            ><Icon name="arrowLeft" className="h-5 w-5" /></button>
             <div className="flex gap-2" role="group" aria-label="Destinations">
               {destinations.map((d, i) => (
                 <button
@@ -202,9 +203,7 @@ export function DestinationExplorer({
               onClick={() => select(index + 1)}
               aria-label="Next destination"
               className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-maroon text-lg font-bold text-maroon transition hover:bg-maroon hover:text-cream"
-            >
-              →
-            </button>
+            ><Icon name="arrow" className="h-5 w-5" /></button>
           </div>
         )}
         <p className="sr-only" aria-live="polite">
@@ -216,9 +215,10 @@ export function DestinationExplorer({
       {/* Keyed remount: content swaps instantly, then animates in (never blocked by an exit animation). */}
       <motion.div
         key={selected.slug}
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        // Slide only (no opacity fade) so the glass panels inside keep their blur throughout.
+        initial={{ y: 36 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
         {/* B — story */}
         <section
@@ -231,7 +231,7 @@ export function DestinationExplorer({
               {selected.name}
             </h2>
             {selected.subtitle && (
-              <p className="mt-4 font-display text-2xl italic text-rose md:text-3xl">
+              <p className="mt-4 font-serif text-2xl italic text-coral md:text-4xl">
                 {selected.subtitle}
               </p>
             )}
@@ -239,7 +239,7 @@ export function DestinationExplorer({
             <Prose text={selected.story} className="mt-5 text-ink-soft" />
           </div>
           <div className="relative lg:col-span-7">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[3rem_0.75rem_3rem_3rem] lg:aspect-[16/11]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl lg:aspect-[16/11]">
               {selected.heroVideoUrl && /\.(mp4|webm)(\?|$)/i.test(selected.heroVideoUrl) ? (
                 <video
                   className="absolute inset-0 h-full w-full object-cover"
@@ -258,10 +258,9 @@ export function DestinationExplorer({
                 />
               )}
             </div>
-            <div
-              aria-hidden
-              className="absolute -bottom-5 -left-5 h-20 w-20 rounded-full bg-marigold"
-            />
+            {selected.heroImage?.caption && (
+              <p className="mt-3 text-right font-serif text-sm italic text-ink-soft">{selected.heroImage.caption}</p>
+            )}
           </div>
         </section>
 
@@ -269,7 +268,7 @@ export function DestinationExplorer({
           <section aria-label="Cultural highlights" className="container-x mt-16">
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {selected.highlights.map((h, i) => (
-                <li key={i} className="rounded-[1.75rem] bg-cream-deep p-6">
+                <li key={i} className="rounded-2xl bg-cream-deep p-6">
                   <span
                     className={`mb-4 block h-2 w-10 rounded-full ${ACCENTS[i % ACCENTS.length]}`}
                     aria-hidden
@@ -283,7 +282,7 @@ export function DestinationExplorer({
         )}
 
         {/* C — getting here */}
-        <GettingHere info={selected.gettingHere} name={selected.shortName || selected.name} />
+        <GettingHere info={selected.gettingHere} name={selected.shortName || selected.name} image={selected.cardImage ?? selected.heroImage} />
 
         {/* D — experiences in this destination (independent carousel) */}
         <section aria-labelledby="dest-exp" className="mt-24 bg-cream-deep/60 py-20">
@@ -299,7 +298,7 @@ export function DestinationExplorer({
                 href={`/experiences?destination=${selected.slug}`}
                 className="link-underline font-extrabold text-maroon"
               >
-                See all in the catalogue →
+                See all in the catalogue <Icon name="arrow" className="arrow h-4 w-4" />
               </Link>
             </div>
             {experiences.length ? (
@@ -313,7 +312,7 @@ export function DestinationExplorer({
                 ))}
               </HorizontalCarousel>
             ) : (
-              <div className="rounded-[2rem] border-2 border-dashed border-maroon/25 p-10 text-center">
+              <div className="rounded-2xl border-2 border-dashed border-maroon/25 p-10 text-center">
                 <p className="font-display text-2xl font-bold text-maroon">
                   New experiences are being curated here.
                 </p>
@@ -333,16 +332,21 @@ export function DestinationExplorer({
   )
 }
 
-function GettingHere({ info, name }: { info: DestinationView['gettingHere']; name: string }) {
+function GettingHere({ info, name, image }: { info: DestinationView['gettingHere']; name: string; image: Media | null }) {
   const items = [
-    { label: 'Nearest airport', value: info.airport, icon: '✈' },
-    { label: 'Main railway station', value: info.railway, icon: '🚉' },
-    { label: 'Getting around', value: info.localTransport, icon: '🛺' },
+    { label: 'Nearest airport', value: info.airport, icon: 'plane' as const },
+    { label: 'Main railway station', value: info.railway, icon: 'train' as const },
+    { label: 'Getting around', value: info.localTransport, icon: 'route' as const },
   ].filter((i) => i.value)
   if (!items.length && !info.mapUrl) return null
   return (
     <section aria-labelledby="getting-here" className="container-x mt-20">
-      <div className="grid gap-6 rounded-[2.5rem] bg-maroon p-8 text-cream md:grid-cols-12 md:p-12">
+      <div className="relative isolate grid gap-6 overflow-hidden rounded-2xl bg-maroon-deep p-8 text-cream md:grid-cols-12 md:p-12">
+        {/* The destination itself, softly behind frosted travel tiles */}
+        <div className="absolute inset-0 -z-10" aria-hidden>
+          <Img media={image} sizes="(min-width: 1024px) 80vw, 100vw" size="hero" />
+          <div className="absolute inset-0 bg-gradient-to-r from-maroon-deep/90 via-maroon-deep/55 to-maroon-deep/25" />
+        </div>
         <div className="md:col-span-4">
           <p className="kicker text-marigold">Getting here</p>
           <h2 id="getting-here" className="display-md mt-4">
@@ -355,15 +359,15 @@ function GettingHere({ info, name }: { info: DestinationView['gettingHere']; nam
               rel="noopener noreferrer"
               className="btn btn-primary mt-6 !min-h-11 text-sm"
             >
-              Open map <span aria-hidden>↗</span>
+              Open map <Icon name="arrowUpRight" className="arrow h-4 w-4" />
             </a>
           )}
         </div>
         <dl className="grid gap-4 sm:grid-cols-3 md:col-span-8">
           {items.map((i) => (
-            <div key={i.label} className="rounded-3xl bg-cream/8 p-6 ring-1 ring-cream/15">
+            <div key={i.label} className="glass rounded-2xl p-6">
               <dt className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-blush">
-                <span aria-hidden>{i.icon}</span> {i.label}
+                <Icon name={i.icon} className="h-4 w-4" /> {i.label}
               </dt>
               <dd className="mt-3 font-semibold leading-snug">{i.value}</dd>
             </div>

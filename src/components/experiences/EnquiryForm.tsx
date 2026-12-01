@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import React, { useActionState, useEffect, useRef } from 'react'
 import { submitEnquiry, type EnquiryState } from '@/actions/enquiry'
+import { Icon } from '../site/Icon'
 
 const INTERESTS = ['Arts & crafts', 'Performing arts', 'Heritage', 'Food & traditions', 'City discovery', 'Meeting artisans']
 const GROUP_TYPES = ['Family & friends', 'Corporate team', 'School / college', 'International visitors / delegation', 'Special-interest group', 'Other']
@@ -22,9 +23,9 @@ export function EnquiryForm({ destinations }: { destinations: string[] }) {
         role="status"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="rounded-[2rem] bg-turquoise p-10 text-ink outline-none"
+        className="rounded-2xl bg-turquoise p-10 text-ink outline-none"
       >
-        <p className="font-display text-4xl font-bold">Enquiry received ✦</p>
+        <p className="font-display text-4xl font-bold">Enquiry received</p>
         <p className="mt-4 max-w-lg text-lg">{state.message}</p>
       </motion.div>
     )
@@ -34,7 +35,7 @@ export function EnquiryForm({ destinations }: { destinations: string[] }) {
   const err = state.errors ?? {}
 
   return (
-    <form action={action} noValidate className="relative grid gap-5 rounded-[2rem] bg-white p-6 shadow-[0_30px_80px_-40px_rgba(133,43,70,0.45)] sm:grid-cols-2 md:p-10">
+    <form action={action} noValidate className="relative grid gap-5 rounded-2xl bg-white p-6 shadow-[0_30px_80px_-40px_rgba(133,43,70,0.45)] sm:grid-cols-2 md:p-10">
       <AnimatePresence>
         {state.status === 'error' && (
           <motion.div
@@ -112,7 +113,7 @@ export function EnquiryForm({ destinations }: { destinations: string[] }) {
       <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-soft">We’ll reply to plan it with you. Sending an enquiry doesn’t confirm a booking.</p>
         <button type="submit" disabled={pending} className="btn btn-maroon shrink-0">
-          {pending ? 'Sending…' : 'Send enquiry'} <span aria-hidden>→</span>
+          {pending ? 'Sending…' : 'Send enquiry'} <Icon name="arrow" className="arrow h-4 w-4" />
         </button>
       </div>
     </form>
