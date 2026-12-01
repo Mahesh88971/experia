@@ -48,3 +48,10 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.seed-credentials.local

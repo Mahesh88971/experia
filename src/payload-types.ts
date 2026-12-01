@@ -67,8 +67,20 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    experiences: Experience;
+    destinations: Destination;
     media: Media;
+    categories: Category;
+    moods: Mood;
+    faqs: Faq;
+    'faq-categories': FaqCategory;
+    practitioners: Practitioner;
+    engagements: Engagement;
+    partners: Partner;
+    press: Press;
+    moments: Moment;
+    enquiries: Enquiry;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,19 +88,41 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    experiences: ExperiencesSelect<false> | ExperiencesSelect<true>;
+    destinations: DestinationsSelect<false> | DestinationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    moods: MoodsSelect<false> | MoodsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    'faq-categories': FaqCategoriesSelect<false> | FaqCategoriesSelect<true>;
+    practitioners: PractitionersSelect<false> | PractitionersSelect<true>;
+    engagements: EngagementsSelect<false> | EngagementsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    press: PressSelect<false> | PressSelect<true>;
+    moments: MomentsSelect<false> | MomentsSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+    'our-story': OurStory;
+    'page-copy': PageCopy;
+    settings: Setting;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    'our-story': OurStorySelect<false> | OurStorySelect<true>;
+    'page-copy': PageCopySelect<false> | PageCopySelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -118,11 +152,626 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * One record per experience. The homepage, catalogue, destination explorer and detail page all read from this same record.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiences".
+ */
+export interface Experience {
+  id: number;
+  /**
+   * The creative public title, e.g. “Little Toys. Big Stories.”
+   */
+  title: string;
+  subtitle?: string | null;
+  /**
+   * For the team only, e.g. “Kondapalli Toy Craft Experience”.
+   */
+  internalTitle?: string | null;
+  destination: number | Destination;
+  /**
+   * e.g. “Kondapalli, NTR District”
+   */
+  locationLabel?: string | null;
+  categories?: (number | Category)[] | null;
+  moods?: (number | Mood)[] | null;
+  format?: ('hands-on' | 'trail' | 'demonstration' | 'full-day' | 'performance')[] | null;
+  /**
+   * One or two lines on listing cards.
+   */
+  teaser: string;
+  overview?: string | null;
+  /**
+   * The welcoming paragraph in the page hero.
+   */
+  heroIntro?: string | null;
+  /**
+   * Why this experience is special. Separate paragraphs with a blank line.
+   */
+  story?: string | null;
+  highlights?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Drag to reorder. Each block becomes one step on the page.
+   */
+  activities?:
+    | {
+        title: string;
+        description: string;
+        image?: (number | null) | Media;
+        videoUrl?: string | null;
+        /**
+         * Leave empty if every package includes it. e.g. “Create with the Toy Makers only”.
+         */
+        packageNote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The visitor journey in natural language.
+   */
+  journeyIntro?: string | null;
+  itinerary?:
+    | {
+        /**
+         * e.g. “9:00 AM” or “First hour”
+         */
+        time?: string | null;
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  culturalSignificance?: string | null;
+  heroImage: number | Media;
+  /**
+   * Falls back to the hero image.
+   */
+  cardImage?: (number | null) | Media;
+  /**
+   * Muted MP4 link, or YouTube/Vimeo URL. Plays silently behind the hero.
+   */
+  heroVideoUrl?: string | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  videos?:
+    | {
+        url: string;
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  packages?:
+    | {
+        name: string;
+        /**
+         * e.g. Micro / Premium
+         */
+        formatLabel?: string | null;
+        description?: string | null;
+        /**
+         * e.g. “3–3.5 hours”
+         */
+        duration: string;
+        price: number;
+        currency?: ('INR' | 'USD' | 'EUR') | null;
+        groupMin?: number | null;
+        groupMax?: number | null;
+        /**
+         * e.g. 6+
+         */
+        ageRequirement?: string | null;
+        inclusions?:
+          | {
+              item: string;
+              id?: string | null;
+            }[]
+          | null;
+        exclusions?:
+          | {
+              item: string;
+              id?: string | null;
+            }[]
+          | null;
+        addOns?:
+          | {
+              item: string;
+              id?: string | null;
+            }[]
+          | null;
+        notes?: string | null;
+        status?: ('available' | 'paused' | 'hidden') | null;
+        /**
+         * Razorpay or booking-provider link for this package. Manage all links in the “Booking links” tab.
+         */
+        bookingUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  logistics?: {
+    /**
+     * e.g. Saturday & Sunday
+     */
+    operatingDays?: string | null;
+    /**
+     * e.g. 9:00 AM and 2:00 PM
+     */
+    sessionTimes?: string | null;
+    duration?: string | null;
+    languages?: string | null;
+    minimumAge?: string | null;
+    meetingPoint?: string | null;
+    mapUrl?: string | null;
+    pickup?: string | null;
+    transport?: string | null;
+    meals?: string | null;
+    whatToBring?:
+      | {
+          item: string;
+          id?: string | null;
+        }[]
+      | null;
+    accessibility?: string | null;
+    safety?:
+      | {
+          item: string;
+          id?: string | null;
+        }[]
+      | null;
+    customBookingNotes?: string | null;
+    restrictions?:
+      | {
+          item: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  bookingsPaused?: boolean | null;
+  /**
+   * Shown instead of the Book button, e.g. “New dates announced soon.”
+   */
+  bookingPausedMessage?: string | null;
+  /**
+   * One rule per line.
+   */
+  cancellationPolicy?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  reschedulingPolicy?: string | null;
+  visitorGuidelines?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Shown in search results and browser tabs. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Search result summary. Aim for 140–160 characters.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    canonical?: string | null;
+  };
+  /**
+   * Used in the page address. Generated from the title if left empty. Lowercase letters, numbers and hyphens only.
+   */
+  slug: string;
+  /**
+   * Used when the homepage has no hand-picked list.
+   */
+  featured?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Every published destination appears automatically in the Destinations carousel, ordered by Display order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "destinations".
+ */
+export interface Destination {
+  id: number;
+  name: string;
+  /**
+   * Used on compact cards, e.g. “Vizag”.
+   */
+  shortName?: string | null;
+  /**
+   * e.g. “The Cultural Heart of Andhra.”
+   */
+  subtitle?: string | null;
+  /**
+   * Two or three sentences shown beside the destination title.
+   */
+  intro: string;
+  /**
+   * Separate paragraphs with a blank line.
+   */
+  story?: string | null;
+  highlights?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  heroImage: number | Media;
+  /**
+   * Portrait-friendly image for the destination selector. Falls back to the hero image.
+   */
+  cardImage?: (number | null) | Media;
+  /**
+   * A muted MP4 link or a YouTube/Vimeo URL.
+   */
+  heroVideoUrl?: string | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  gettingHere?: {
+    airport?: string | null;
+    railway?: string | null;
+    localTransport?: string | null;
+    mapUrl?: string | null;
+  };
+  seo?: {
+    /**
+     * Shown in search results and browser tabs. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Search result summary. Aim for 140–160 characters.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    canonical?: string | null;
+  };
+  /**
+   * Used in the page address. Generated from the name if left empty. Lowercase letters, numbers and hyphens only.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Every photograph, video and logo used on the site. Set a focal point so crops keep the important part of the image in frame.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe what is in the image for people using screen readers.
+   */
+  alt: string;
+  caption?: string | null;
+  credit?: string | null;
+  /**
+   * Marks development artwork that is not a real Experia photograph. Replace these before launch — the dashboard lists them.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * What kind of experience it is — e.g. Arts & Crafts, Heritage, City Trails.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Used in the page address. Generated from the name if left empty. Lowercase letters, numbers and hyphens only.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Interest tiles (“Make Something”) and mood prompts (“I want to create something”). Tag experiences with moods to make them discoverable.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moods".
+ */
+export interface Mood {
+  id: number;
+  /**
+   * e.g. “Make Something”
+   */
+  tileTitle: string;
+  /**
+   * e.g. “I want to create something.”
+   */
+  prompt: string;
+  /**
+   * One short line shown on the tile.
+   */
+  blurb?: string | null;
+  image?: (number | null) | Media;
+  accent?: ('maroon' | 'marigold' | 'coral' | 'turquoise' | 'blush') | null;
+  showOnHome?: boolean | null;
+  /**
+   * Used in the page address. Generated from the tileTitle if left empty. Lowercase letters, numbers and hyphens only.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * General questions for the FAQ page. Keep answers consistent with each experience’s own policies — when policies differ, point visitors to the experience page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  /**
+   * Separate paragraphs with a blank line.
+   */
+  answer: string;
+  category: number | FaqCategory;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-categories".
+ */
+export interface FaqCategory {
+  id: number;
+  name: string;
+  /**
+   * Used in the page address. Generated from the name if left empty. Lowercase letters, numbers and hyphens only.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Artisans, performers and storytellers featured in “The People Behind the Experience”. Use real people, with their consent.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "practitioners".
+ */
+export interface Practitioner {
+  id: number;
+  name: string;
+  /**
+   * e.g. Kondapalli toy artisan
+   */
+  practice?: string | null;
+  place?: string | null;
+  portrait?: (number | null) | Media;
+  story?: string | null;
+  experience?: (number | null) | Experience;
+  visible?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Verified engagements hosted or facilitated by JIGNASA. Only records marked “Verified” are shown publicly. Never imply a guest endorses Experia.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engagements".
+ */
+export interface Engagement {
+  id: number;
+  photo: number | Media;
+  guestName: string;
+  designation: string;
+  eventName: string;
+  city?: string | null;
+  year?: string | null;
+  category?: ('diplomatic' | 'international' | 'institutional' | 'public') | null;
+  /**
+   * e.g. “Hosted the cultural programme”
+   */
+  role: string;
+  /**
+   * Tick only after the details are confirmed.
+   */
+  verified?: boolean | null;
+  visible?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Logos for “Trusted Collaborations”. Record the exact relationship — not every collaborator is a client.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  logo: number | Media;
+  relationship: 'client' | 'collaborator' | 'host' | 'partner' | 'supporter';
+  caption?: string | null;
+  url?: string | null;
+  verified?: boolean | null;
+  visible?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press".
+ */
+export interface Press {
+  id: number;
+  image: number | Media;
+  publication: string;
+  date?: string | null;
+  headline: string;
+  url?: string | null;
+  visible?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moments".
+ */
+export interface Moment {
+  id: number;
+  image: number | Media;
+  caption: string;
+  year?: string | null;
+  visible?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Private and custom experience requests from the Experiences page. An enquiry is not a booking.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  status?: ('new' | 'contacted' | 'confirmed' | 'closed') | null;
+  teamNotes?: string | null;
+  name: string;
+  organisation?: string | null;
+  email: string;
+  phone: string;
+  destination?: string | null;
+  preferredDate?: string | null;
+  groupSize?: number | null;
+  groupType?: string | null;
+  interests?: string | null;
+  requirements?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who can sign in to the Experia Content Studio.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name: string;
+  role: 'admin' | 'editor';
+  /**
+   * Administrators can always publish. Tick to let this editor publish and unpublish too.
+   */
+  canPublish?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,29 +794,10 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +814,68 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'experiences';
+        value: number | Experience;
+      } | null)
+    | ({
+        relationTo: 'destinations';
+        value: number | Destination;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'moods';
+        value: number | Mood;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'faq-categories';
+        value: number | FaqCategory;
+      } | null)
+    | ({
+        relationTo: 'practitioners';
+        value: number | Practitioner;
+      } | null)
+    | ({
+        relationTo: 'engagements';
+        value: number | Engagement;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'press';
+        value: number | Press;
+      } | null)
+    | ({
+        relationTo: 'moments';
+        value: number | Moment;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +885,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +908,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,9 +916,434 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiences_select".
+ */
+export interface ExperiencesSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  internalTitle?: T;
+  destination?: T;
+  locationLabel?: T;
+  categories?: T;
+  moods?: T;
+  format?: T;
+  teaser?: T;
+  overview?: T;
+  heroIntro?: T;
+  story?: T;
+  highlights?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  activities?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        videoUrl?: T;
+        packageNote?: T;
+        id?: T;
+      };
+  journeyIntro?: T;
+  itinerary?:
+    | T
+    | {
+        time?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  culturalSignificance?: T;
+  heroImage?: T;
+  cardImage?: T;
+  heroVideoUrl?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  videos?:
+    | T
+    | {
+        url?: T;
+        title?: T;
+        id?: T;
+      };
+  packages?:
+    | T
+    | {
+        name?: T;
+        formatLabel?: T;
+        description?: T;
+        duration?: T;
+        price?: T;
+        currency?: T;
+        groupMin?: T;
+        groupMax?: T;
+        ageRequirement?: T;
+        inclusions?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        exclusions?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        addOns?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        notes?: T;
+        status?: T;
+        bookingUrl?: T;
+        id?: T;
+      };
+  logistics?:
+    | T
+    | {
+        operatingDays?: T;
+        sessionTimes?: T;
+        duration?: T;
+        languages?: T;
+        minimumAge?: T;
+        meetingPoint?: T;
+        mapUrl?: T;
+        pickup?: T;
+        transport?: T;
+        meals?: T;
+        whatToBring?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        accessibility?: T;
+        safety?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        customBookingNotes?: T;
+        restrictions?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+      };
+  bookingsPaused?: T;
+  bookingPausedMessage?: T;
+  cancellationPolicy?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  reschedulingPolicy?: T;
+  visitorGuidelines?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+      };
+  slug?: T;
+  featured?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "destinations_select".
+ */
+export interface DestinationsSelect<T extends boolean = true> {
+  name?: T;
+  shortName?: T;
+  subtitle?: T;
+  intro?: T;
+  story?: T;
+  highlights?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  heroImage?: T;
+  cardImage?: T;
+  heroVideoUrl?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  gettingHere?:
+    | T
+    | {
+        airport?: T;
+        railway?: T;
+        localTransport?: T;
+        mapUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+      };
+  slug?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  credit?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moods_select".
+ */
+export interface MoodsSelect<T extends boolean = true> {
+  tileTitle?: T;
+  prompt?: T;
+  blurb?: T;
+  image?: T;
+  accent?: T;
+  showOnHome?: T;
+  slug?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  category?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-categories_select".
+ */
+export interface FaqCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "practitioners_select".
+ */
+export interface PractitionersSelect<T extends boolean = true> {
+  name?: T;
+  practice?: T;
+  place?: T;
+  portrait?: T;
+  story?: T;
+  experience?: T;
+  visible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engagements_select".
+ */
+export interface EngagementsSelect<T extends boolean = true> {
+  photo?: T;
+  guestName?: T;
+  designation?: T;
+  eventName?: T;
+  city?: T;
+  year?: T;
+  category?: T;
+  role?: T;
+  verified?: T;
+  visible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  relationship?: T;
+  caption?: T;
+  url?: T;
+  verified?: T;
+  visible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press_select".
+ */
+export interface PressSelect<T extends boolean = true> {
+  image?: T;
+  publication?: T;
+  date?: T;
+  headline?: T;
+  url?: T;
+  visible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moments_select".
+ */
+export interface MomentsSelect<T extends boolean = true> {
+  image?: T;
+  caption?: T;
+  year?: T;
+  visible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  status?: T;
+  teamNotes?: T;
+  name?: T;
+  organisation?: T;
+  email?: T;
+  phone?: T;
+  destination?: T;
+  preferredDate?: T;
+  groupSize?: T;
+  groupType?: T;
+  interests?: T;
+  requirements?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  canPublish?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -258,24 +1361,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +1401,706 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  /**
+   * Drag to reorder sections. Untick “Visible” to hide a section without deleting its content.
+   */
+  sections?:
+    | {
+        section: 'hero' | 'intro' | 'curiosity' | 'featured' | 'destinations' | 'way' | 'private' | 'closing';
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  hero: {
+    eyebrow?: string | null;
+    headline: string;
+    tagline?: string | null;
+    body?: string | null;
+    image?: (number | null) | Media;
+    /**
+     * Direct MP4/WebM link. Never plays sound.
+     */
+    videoUrl?: string | null;
+    primaryCta?: {
+      label?: string | null;
+      /**
+       * e.g. /experiences
+       */
+      href?: string | null;
+    };
+    secondaryCta?: {
+      label?: string | null;
+      /**
+       * e.g. /experiences
+       */
+      href?: string | null;
+    };
+  };
+  intro?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    pullQuote?: string | null;
+    image?: (number | null) | Media;
+    secondaryImage?: (number | null) | Media;
+  };
+  curiosity?: {
+    headline?: string | null;
+    body?: string | null;
+  };
+  featured?: {
+    headline?: string | null;
+    body?: string | null;
+    /**
+     * Leave empty to use experiences marked “Feature on homepage”.
+     */
+    experiences?: (number | Experience)[] | null;
+  };
+  destinations?: {
+    headline?: string | null;
+    body?: string | null;
+  };
+  way?: {
+    headline?: string | null;
+    body?: string | null;
+  };
+  private?: {
+    headline?: string | null;
+    body?: string | null;
+    audiences?:
+      | {
+          item: string;
+          id?: string | null;
+        }[]
+      | null;
+    image?: (number | null) | Media;
+    cta?: {
+      label?: string | null;
+      /**
+       * e.g. /experiences
+       */
+      href?: string | null;
+    };
+  };
+  closing?: {
+    headline?: string | null;
+    body?: string | null;
+    cta?: {
+      label?: string | null;
+      /**
+       * e.g. /experiences
+       */
+      href?: string | null;
+    };
+  };
+  seo?: {
+    /**
+     * Shown in search results and browser tabs. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Search result summary. Aim for 140–160 characters.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    canonical?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "our-story".
+ */
+export interface OurStory {
+  id: number;
+  /**
+   * Drag to reorder sections. Untick “Visible” to hide a section without deleting its content.
+   */
+  sections?:
+    | {
+        section: 'hero' | 'believe' | 'way' | 'people' | 'roots' | 'company' | 'collaborations' | 'moments' | 'closing';
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  hero?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    tagline?: string | null;
+    image?: (number | null) | Media;
+  };
+  believe?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    examples?:
+      | {
+          title: string;
+          text?: string | null;
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  way?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+  };
+  people?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+  };
+  roots?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    quote?: string | null;
+    image?: (number | null) | Media;
+    pillars?:
+      | {
+          item: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  company?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+  };
+  collaborations?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+  };
+  moments?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    pressHeadline?: string | null;
+  };
+  closing?: {
+    kicker?: string | null;
+    headline?: string | null;
+    body?: string | null;
+    cta?: {
+      label?: string | null;
+      /**
+       * e.g. /experiences
+       */
+      href?: string | null;
+    };
+  };
+  seo?: {
+    /**
+     * Shown in search results and browser tabs. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Search result summary. Aim for 140–160 characters.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    canonical?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Headlines and intros for the Experiences, Destinations and FAQ pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-copy".
+ */
+export interface PageCopy {
+  id: number;
+  experiences?: {
+    headline?: string | null;
+    body?: string | null;
+    moodHeadline?: string | null;
+    privateHeadline?: string | null;
+    privateBody?: string | null;
+    privateAudiences?:
+      | {
+          title: string;
+          text?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    privateImage?: (number | null) | Media;
+    enquiryNote?: string | null;
+    seo?: {
+      /**
+       * Shown in search results and browser tabs. Aim for under 60 characters.
+       */
+      title?: string | null;
+      /**
+       * Search result summary. Aim for 140–160 characters.
+       */
+      description?: string | null;
+      image?: (number | null) | Media;
+      canonical?: string | null;
+    };
+  };
+  destinations?: {
+    headline?: string | null;
+    body?: string | null;
+    seo?: {
+      /**
+       * Shown in search results and browser tabs. Aim for under 60 characters.
+       */
+      title?: string | null;
+      /**
+       * Search result summary. Aim for 140–160 characters.
+       */
+      description?: string | null;
+      image?: (number | null) | Media;
+      canonical?: string | null;
+    };
+  };
+  faq?: {
+    headline?: string | null;
+    body?: string | null;
+    contactHeadline?: string | null;
+    contactBody?: string | null;
+    seo?: {
+      /**
+       * Shown in search results and browser tabs. Aim for under 60 characters.
+       */
+      title?: string | null;
+      /**
+       * Search result summary. Aim for 140–160 characters.
+       */
+      description?: string | null;
+      image?: (number | null) | Media;
+      canonical?: string | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  brandName?: string | null;
+  tagline?: string | null;
+  parentLine?: string | null;
+  logo?: (number | null) | Media;
+  favicon?: (number | null) | Media;
+  phones?:
+    | {
+        label?: string | null;
+        number: string;
+        id?: string | null;
+      }[]
+    | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  social?:
+    | {
+        platform: 'Instagram' | 'Facebook' | 'YouTube' | 'LinkedIn' | 'X';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  experiaWay?:
+    | {
+        step: string;
+        line: string;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  footerStatement?: string | null;
+  /**
+   * Paragraphs separated by blank lines. Lines starting with “## ” become headings.
+   */
+  privacyPolicy?: string | null;
+  terms?: string | null;
+  cancellationPolicy?: string | null;
+  legalReviewed?: boolean | null;
+  /**
+   * Receives a copy of each enquiry when SMTP is configured on the server. Enquiries are always stored in the Studio.
+   */
+  enquiryEmail?: string | null;
+  /**
+   * e.g. a Google Analytics G-XXXX ID. Leave empty to disable tracking.
+   */
+  analyticsId?: string | null;
+  seo?: {
+    /**
+     * Shown in search results and browser tabs. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Search result summary. Aim for 140–160 characters.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    canonical?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        section?: T;
+        visible?: T;
+        id?: T;
+      };
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        headline?: T;
+        tagline?: T;
+        body?: T;
+        image?: T;
+        videoUrl?: T;
+        primaryCta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        secondaryCta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  intro?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        pullQuote?: T;
+        image?: T;
+        secondaryImage?: T;
+      };
+  curiosity?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+      };
+  featured?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        experiences?: T;
+      };
+  destinations?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+      };
+  way?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+      };
+  private?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        audiences?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+        image?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  closing?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "our-story_select".
+ */
+export interface OurStorySelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        section?: T;
+        visible?: T;
+        id?: T;
+      };
+  hero?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        tagline?: T;
+        image?: T;
+      };
+  believe?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        examples?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  way?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+      };
+  people?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+      };
+  roots?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        quote?: T;
+        image?: T;
+        pillars?:
+          | T
+          | {
+              item?: T;
+              id?: T;
+            };
+      };
+  company?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+      };
+  collaborations?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+      };
+  moments?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        pressHeadline?: T;
+      };
+  closing?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        body?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-copy_select".
+ */
+export interface PageCopySelect<T extends boolean = true> {
+  experiences?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        moodHeadline?: T;
+        privateHeadline?: T;
+        privateBody?: T;
+        privateAudiences?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        privateImage?: T;
+        enquiryNote?: T;
+        seo?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              canonical?: T;
+            };
+      };
+  destinations?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        seo?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              canonical?: T;
+            };
+      };
+  faq?:
+    | T
+    | {
+        headline?: T;
+        body?: T;
+        contactHeadline?: T;
+        contactBody?: T;
+        seo?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              canonical?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  brandName?: T;
+  tagline?: T;
+  parentLine?: T;
+  logo?: T;
+  favicon?: T;
+  phones?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        id?: T;
+      };
+  email?: T;
+  whatsapp?: T;
+  social?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  experiaWay?:
+    | T
+    | {
+        step?: T;
+        line?: T;
+        detail?: T;
+        id?: T;
+      };
+  footerStatement?: T;
+  privacyPolicy?: T;
+  terms?: T;
+  cancellationPolicy?: T;
+  legalReviewed?: T;
+  enquiryEmail?: T;
+  analyticsId?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

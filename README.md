@@ -1,67 +1,123 @@
-# Payload Blank Template
+# JIGNASA EXPERIA
 
-This template comes configured with the bare minimum to get started on anything you need.
+**Beyond Destinations. Into Experiences.**
+The public website and **Experia Content Studio** (admin CMS) for JIGNASA EXPERIA, the experiential cultural tourism initiative of JIGNASA Artverse.
 
-## Quick start
+| | |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| CMS | Payload CMS 3 — runs inside the same Next.js app at `/admin` |
+| Database | SQLite for local development · PostgreSQL for production (picked automatically from `DATABASE_URL`) |
+| Styling / motion | Tailwind CSS 4 with Experia design tokens · Motion (Framer Motion) |
+| Fonts | Bricolage Grotesque (display) + Manrope (UI), self-hosted via `next/font` |
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+---
 
-## Quick Start - local setup
+## 1. Run it locally
 
-To spin up this template locally, follow these steps:
+Requirements: **Node.js 22 or 24**, npm.
 
-### Clone
+```bash
+npm install
+cp .env.example .env          # then set PAYLOAD_SECRET to a long random string
+npm run seed                  # creates the database, launch content and the first admin
+npm run dev                   # http://localhost:3000  ·  Studio: http://localhost:3000/admin
+```
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+`npm run seed` creates the first administrator. If `SEED_ADMIN_PASSWORD` is not set, a password is generated and written to **`.seed-credentials.local`** (git-ignored). Sign in, change the password under *Account*, then delete that file.
 
-### Development
+Reseed from scratch (keeps users): `SEED_FORCE=1 npm run seed`.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm run seed` | Seed launch content |
+| `npm run typecheck` | TypeScript check |
+| `npm run generate:types` | Regenerate `src/payload-types.ts` after changing a schema |
+| `npm run generate:importmap` | Regenerate the admin import map after adding admin components |
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+---
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+## 2. Deploy
 
-#### Docker (Optional)
+Any Node host that runs a persistent Next.js server works (Railway, Render, Fly.io, a VPS, or Vercel with Postgres + cloud storage).
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+1. **Database** — create a PostgreSQL database and set `DATABASE_URL=postgres://…`. The Postgres adapter is selected automatically.
+   Create and run migrations once from your machine against that database:
+   ```bash
+   npx payload migrate:create initial
+   npx payload migrate
+   ```
+2. **Environment** — set `PAYLOAD_SECRET` (required in production), `NEXT_PUBLIC_SITE_URL=https://your-domain` (canonical URLs, sitemap, Open Graph).
+3. **Media storage** — uploads are written to `./media` by default. On hosts with an ephemeral filesystem (Vercel, most containers) add a storage adapter, e.g. `@payloadcms/storage-s3` (S3, Cloudflare R2, DigitalOcean Spaces) in `src/payload.config.ts`.
+4. `npm run build && npm start`, then run `npm run seed` once against the production database (or create content by hand).
 
-To do so, follow these steps:
+**Enquiry emails** — enquiries are always stored in the Studio (*Enquiries*). To also email them, add a Payload email adapter (e.g. `@payloadcms/email-nodemailer` with your SMTP details) and send to *Site settings → Enquiry notification email* in `src/actions/enquiry.ts`.
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+---
 
-## How it works
+## 3. Using the Content Studio (`/admin`)
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+**Publishing workflow:** Create → Edit → **Save draft** → **Preview** → **Publish**. Visitors only ever see published content. Every save keeps a version you can compare and restore (*Versions* tab). Deleted experiences and destinations go to *Trash* and can be restored.
 
-### Collections
+| I want to… | Go to |
+|---|---|
+| Add or edit an experience (8 tabs: basics, story & activities, media, packages & pricing, logistics, booking links, policies & FAQs, SEO) | Content → Experiences |
+| Change a price or a booking link | The experience → *4 · Packages & pricing* (each package has its own booking URL). *6 · Booking links* shows which Book buttons are live |
+| Pause bookings | *6 · Booking links* → “Temporarily disable all bookings”, or set a package to *Paused* |
+| Feature on the homepage | Pages → Homepage → *Featured* (hand-pick), or tick *Feature on homepage* on the experience |
+| Add a destination | Content → Destinations — published destinations appear in the carousel automatically |
+| Edit homepage / Our Story copy, reorder or hide sections | Pages → Homepage / Our Story (*Section order & visibility*) |
+| Edit the five-step Experia Way | Settings → Site settings → *Experia Way* (shared by Home and Our Story) |
+| Interest tiles & mood prompts | Taxonomy → Curiosity moods |
+| FAQs | FAQ → FAQs / FAQ topics |
+| Guests, partners, press, gallery, practitioners | Our Story → (each collection). Sections stay hidden until they have visible records |
+| Phone numbers, email, footer, legal pages | Settings → Site settings (administrators only) |
+| Add a team member | Settings → Studio users |
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+Headline tip: wrap a word in `*asterisks*` to give it the hand-drawn marigold underline, e.g. `What are you in the *mood* for?`.
 
-- #### Users (Authentication)
+**Roles**
 
-  Users are auth-enabled collections that have access to the admin panel.
+- **Administrator** — everything, including settings, users and deleting.
+- **Editor** — create and edit content, save drafts and preview. Publishing/unpublishing only if an administrator ticks *Editor can publish* on their account.
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+**Dashboard** shows totals, drafts, unpublished changes, missing booking links, new enquiries and remaining placeholder images.
 
-- #### Media
+---
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+## 4. How it fits together
 
-### Docker
+```
+src/
+  app/(frontend)/        public site — Home, Experiences, Destinations, Our Story, FAQ, detail & legal pages
+  app/(payload)/         Payload admin + REST/GraphQL API (generated)
+  collections/           content schemas — Experiences, Destinations, Media, Moods, Categories, FAQs, Our Story records, Enquiries, Users
+  globals/               Homepage, Our Story, Page headings, Site settings
+  components/            site/, home/, destinations/, experiences/, experience/, faq/, admin/
+  lib/payload.ts         all data access (published-only unless an authenticated preview is active)
+  actions/enquiry.ts     validated, rate-limited enquiry server action
+  seed/                  launch content + placeholder artwork generator
+```
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+- **One record, many views.** An experience is stored once; the homepage carousel, catalogue, destination explorer and detail page all read the same record.
+- **Freshness.** Pages are statically generated for speed; any content change in the Studio revalidates the site immediately.
+- **Booking.** The *Book Experience* button links to the selected package’s external URL (e.g. Razorpay). If there is no valid `https://` link, or bookings are paused, the button is disabled and visitors are offered *Contact Experia*. The site never claims a booking or payment is confirmed.
+- **Security.** Public reads are restricted to published content; enquiries and drafts need a signed-in user; booking/map/social links accept only `http(s)`; preview mode requires a Studio session; login attempts are rate-limited and the enquiry form has validation, a honeypot and per-IP rate limiting.
+- **Accessibility.** Semantic landmarks, skip link, keyboard-operable carousels/tabs/accordions, visible focus, reduced-motion support, alt text required on every upload.
+- **SEO.** Per-page metadata, dynamic experience metadata, Open Graph images, `sitemap.xml`, `robots.txt`, canonical URLs and JSON-LD (TouristTrip, FAQPage).
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
+---
 
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+## 5. Content status at handover
 
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+| Item | Status |
+|---|---|
+| Kondapalli toy craft experience | Fully populated from the brief (packages, schedule, languages, ages, meeting point, cancellation policy, FAQs) |
+| Pedana Kalamkari, Vijayawada City Trail | Populated with the confirmed facts in the brief (durations, prices, group sizes, schedule, inclusions, meeting point/stops). The full source documents were not supplied — add inclusions, restrictions and cancellation terms from them |
+| Booking URLs | **None supplied** — every Book button currently shows *Contact Experia*. Add links per package |
+| Photography | All images are generated, clearly labelled **placeholders** (`isPlaceholder`). Replace them in the Media library |
+| Distinguished guests, partners, press, journey gallery, practitioner profiles | **Empty by design** — nothing was invented. Sections appear once verified records are added |
+| Tirupati and Visakhapatnam experiences | None yet; their destination pages invite private enquiries |
+| Legal pages | Drafts, shown with a “awaiting review” notice until *Legal pages reviewed* is ticked in Site settings |
